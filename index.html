@@ -22,14 +22,19 @@ h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}.muted{color:
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650}
 .empty{text-align:center;padding:25px;color:var(--muted)}.hidden{display:none!important}.modalback{position:fixed;inset:0;background:#071b11a8;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}.modal{background:white;border-radius:16px;padding:18px;width:min(680px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004}.filelist{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.filechip{font-size:12px;background:#eef3f0;border-radius:8px;padding:7px 9px;max-width:100%;overflow-wrap:anywhere}.thumb{width:86px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.split{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
 .officer-banner{background:#eef6f1;border:1px solid #cde2d6;border-radius:11px;padding:12px 14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.syncpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:5px 10px;border-radius:999px;background:#ffffff1f;color:#fff;border:1px solid #ffffff33;white-space:nowrap}
+.syncpill::before{content:"";width:8px;height:8px;border-radius:50%;background:#f5b942}
+.syncpill.online{background:#1d6546;border-color:#4fb384}.syncpill.online::before{background:#52e39a}
+.syncpill.error{background:#7a1c14;border-color:#f08a81}.syncpill.error::before{background:#ff8075}
+.syncpill.clickable{cursor:pointer}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#183c2b;color:white;padding:10px 16px;border-radius:30px;display:none;z-index:30;box-shadow:0 5px 20px #0002}
 @media(max-width:760px){main{margin:12px auto}.grid{grid-template-columns:repeat(2,1fr)}.formgrid,.split{grid-template-columns:1fr}.itemtop{align-items:flex-start}.headright{width:100%}.headright select{max-width:190px}}
 @media(max-width:420px){.grid{gap:7px}.stat{padding:11px}.stat b{font-size:22px}header{padding:13px 15px}}
 </style></head>
 <body>
-<header><div><div class="brand">CÔNG AN XÃ CỬU AN</div><div class="sub">HỆ THỐNG GIAO NHIỆM VỤ – BÁO CÁO – CHỈ ĐẠO ĐIỀU HÀNH</div></div><div class="headright"><select id="role" aria-label="Vai trò"><option value="commander">Chế độ chỉ huy</option><option value="officer">Chế độ cán bộ</option></select><button class="secondary small" onclick="exportData()">Sao lưu dữ liệu</button></div></header>
+<header><div><div class="brand">CÔNG AN XÃ CỬU AN</div><div class="sub">HỆ THỐNG GIAO NHIỆM VỤ – BÁO CÁO – CHỈ ĐẠO ĐIỀU HÀNH</div></div><div class="headright"><span id="syncStatus" class="syncpill" title="Trạng thái đồng bộ dữ liệu trực tuyến">Đang kết nối...</span><select id="role" aria-label="Vai trò"><option value="commander">Chế độ chỉ huy</option><option value="officer">Chế độ cán bộ</option></select><button class="secondary small" onclick="exportData()">Sao lưu dữ liệu</button></div></header>
 <main>
-<div class="notice"><b>Lưu ý sử dụng:</b> Dữ liệu hiện được lưu trên trình duyệt của thiết bị đang mở ứng dụng và chưa tự động đồng bộ giữa các thiết bị. Chế độ chỉ huy và từng tài khoản cán bộ đều có lớp xác thực mật khẩu cục bộ trên thiết bị đang sử dụng (chưa thay thế hệ thống xác thực tập trung trên máy chủ). Không nhập bí mật nhà nước hoặc thông tin nghiệp vụ nhạy cảm khi chưa có hạ tầng được cấp có thẩm quyền phê duyệt.</div>
+<div class="notice"><b>Lưu ý sử dụng:</b> Dữ liệu công việc, danh sách cán bộ và báo cáo được đồng bộ tự động qua máy chủ đám mây và lưu bản đệm trên trình duyệt; tên cán bộ đang chọn trên thiết bị này là riêng tư và không đồng bộ sang máy khác. Chế độ chỉ huy và từng tài khoản cán bộ đều có lớp xác thực mật khẩu riêng. Không nhập bí mật nhà nước hoặc thông tin nghiệp vụ nhạy cảm khi chưa có hạ tầng được cấp có thẩm quyền phê duyệt.</div>
 <nav class="tabs" id="tabs"><button class="tab active" data-page="home">Tổng quan</button><button class="tab" data-page="tasks">Nhiệm vụ</button><button class="tab" data-page="staff">Danh sách cán bộ</button><button class="tab" data-page="reports" id="reportsTab">Báo cáo tiến độ</button><button class="tab" data-page="backup">Dữ liệu</button></nav>
 
 <section id="home" class="page">
@@ -94,8 +99,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
   </form>
 </div>
 
-<div id="commanderChangePassPanel" class="panel"><h3>Đổi mật khẩu chế độ chỉ huy</h3><p class="muted">Đổi mật khẩu đang sử dụng trên trình duyệt này. Mật khẩu mới cần tối thiểu 8 ký tự.</p><form id="changePasswordForm"><div class="formgrid"><div class="field"><label>Mật khẩu hiện tại</label><input id="oldPassword" type="password" required autocomplete="current-password"></div><div class="field"><label>Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div class="field full"><label>Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div></div><button type="submit">Cập nhật mật khẩu</button></form></div>
-<div class="panel"><h3>Sao lưu và khôi phục</h3><p class="muted">Xuất dữ liệu ra tệp JSON để lưu trữ (bao gồm cả mật khẩu đã mã hóa của chỉ huy và cán bộ). Khi đổi thiết bị, có thể nhập lại tệp đã sao lưu.</p><div class="actions"><button onclick="exportData()">Tải bản sao lưu JSON</button><label class="secondary" style="padding:10px 13px;border-radius:9px;cursor:pointer;font-weight:650">Nhập bản sao lưu<input type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></label></div></div><div class="panel"><h3>Khởi tạo lại dữ liệu mẫu</h3><p class="muted">Xóa dữ liệu công việc hiện tại trên trình duyệt này và tạo lại dữ liệu minh họa. Mật khẩu chỉ huy không bị thay đổi.</p><button class="danger" onclick="resetData()">Khởi tạo lại</button></div></section>
+<div id="commanderChangePassPanel" class="panel"><h3>Đổi mật khẩu chế độ chỉ huy</h3><p class="muted">Đổi mật khẩu chế độ chỉ huy và đồng bộ lên hệ thống chung. Mật khẩu mới cần tối thiểu 8 ký tự.</p><form id="changePasswordForm"><div class="formgrid"><div class="field"><label>Mật khẩu hiện tại</label><input id="oldPassword" type="password" required autocomplete="current-password"></div><div class="field"><label>Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div class="field full"><label>Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div></div><button type="submit">Cập nhật mật khẩu</button></form></div>
+<div class="panel"><h3>Sao lưu và khôi phục</h3><p class="muted">Xuất dữ liệu ra tệp JSON để lưu trữ (bao gồm cả mật khẩu đã mã hóa của chỉ huy và cán bộ). Khi cần khôi phục, có thể nhập lại tệp đã sao lưu và đồng bộ lên hệ thống.</p><div class="actions"><button onclick="exportData()">Tải bản sao lưu JSON</button><label class="secondary" style="padding:10px 13px;border-radius:9px;cursor:pointer;font-weight:650">Nhập bản sao lưu<input type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></label></div></div><div class="panel"><h3>Khởi tạo lại dữ liệu mẫu</h3><p class="muted">Xóa dữ liệu công việc hiện tại và tạo lại dữ liệu minh họa trên hệ thống đồng bộ. Mật khẩu chỉ huy không bị thay đổi.</p><button class="danger" onclick="resetData()">Khởi tạo lại</button></div></section>
 </main>
 
 <!-- Modal xác thực chỉ huy -->
@@ -150,35 +155,563 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 
 <script>
 const KEY='cua_an_task_app_v1';
+const PASSKEY='cua_an_commander_password_hash_v1';
+const OFFICER_KEY='cua_an_selected_officer_v1';
+const CLOUD_ROOT='cax_cuu_an_v2';
+const LEGACY_CLOUD_ROOT='cax_cuu_an_data';
+
+const genId=p=>p+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+const safeKey=id=>String(id||'').replace(/[.#$\[\]\/]/g,'_');
+const toArray=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);
+const isSafeDataUrl=u=>typeof u==='string'&&/^data:(?!text\/html|image\/svg\+xml)/i.test(u);
+function localDateStr(d=new Date()){
+  const dt=d instanceof Date?d:new Date(d);
+  if(isNaN(dt))return '';
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+
 const sample=()=>({
   staff:[
-    {id:'s1',name:'Nguyễn Văn A',position:'Cán bộ',group:'Tổ Tổng hợp',active:true,passwordHash:''},
-    {id:'s2',name:'Trần Văn B',position:'Cán bộ',group:'Tổ Cảnh sát',active:true,passwordHash:''},
-    {id:'s3',name:'Lê Văn C',position:'Cán bộ',group:'Tổ An ninh',active:true,passwordHash:''}
+    {id:'s1',name:'Nguyễn Văn A',position:'Cán bộ',group:'Tổ Tổng hợp',active:true,passwordHash:'',createdAt:1},
+    {id:'s2',name:'Trần Văn B',position:'Cán bộ',group:'Tổ Cảnh sát',active:true,passwordHash:'',createdAt:2},
+    {id:'s3',name:'Lê Văn C',position:'Cán bộ',group:'Tổ An ninh',active:true,passwordHash:'',createdAt:3}
   ],
   tasks:[
-    {id:'t1',title:'Tham mưu báo cáo tình hình ANTT tháng',staffId:'s1',group:'Tổ Tổng hợp',start:new Date().toISOString().slice(0,10),due:new Date(Date.now()+4*86400000).toISOString().slice(0,10),desc:'Rà soát số liệu, hoàn thiện dự thảo và báo cáo chỉ huy.',status:'Đang thực hiện',progress:50,updates:[{staffId:'s1',date:new Date().toISOString(),progress:50,content:'Đã thu thập số liệu, đang hoàn thiện dự thảo.',obstacle:'Chưa có',directive:'',by:'Cán bộ'}]},
-    {id:'t2',title:'Kiểm tra, cập nhật danh sách địa bàn phụ trách',staffId:'s2',group:'Tổ Cảnh sát',start:new Date().toISOString().slice(0,10),due:new Date(Date.now()+2*86400000).toISOString().slice(0,10),desc:'Kiểm tra thông tin và báo cáo kết quả.',status:'Mới giao',progress:0,updates:[]}
+    {id:'t1',title:'Tham mưu báo cáo tình hình ANTT tháng',staffIds:['s1'],staffId:'s1',group:'Tổ Tổng hợp',start:localDateStr(),due:localDateStr(new Date(Date.now()+4*86400000)),desc:'Rà soát số liệu, hoàn thiện dự thảo và báo cáo chỉ huy.',status:'Đang thực hiện',progress:50,staffProgress:{s1:50},createdAt:1,updates:[{id:'u_sample_1',staffId:'s1',date:new Date().toISOString(),progress:50,content:'Đã thu thập số liệu, đang hoàn thiện dự thảo.',obstacle:'Chưa có',attachments:[],directives:[],directive:'',by:'Cán bộ'}]},
+    {id:'t2',title:'Kiểm tra, cập nhật danh sách địa bàn phụ trách',staffIds:['s2'],staffId:'s2',group:'Tổ Cảnh sát',start:localDateStr(),due:localDateStr(new Date(Date.now()+2*86400000)),desc:'Kiểm tra thông tin và báo cáo kết quả.',status:'Mới giao',progress:0,staffProgress:{},createdAt:2,updates:[]}
   ],
   activity:[]
 });
-let db;try{db=JSON.parse(localStorage.getItem(KEY))||sample()}catch(e){db=sample()}
-db.tasks.forEach(t=>(t.updates||[]).forEach(u=>{if(!u.id)u.id='u'+Math.random().toString(36).slice(2)}));
-db.staff.forEach(s=>{if(typeof s.passwordHash!=='string')s.passwordHash=''});
 
-let commanderAuthenticated=false, pendingRole='commander';
-let selectedOfficerId=localStorage.getItem('cua_an_selected_officer_v1')||'';
+function parseIdTime(id){
+  const m=String(id||'').match(/^[a-z]+(\d{10,})/);
+  return m?Number(m[1]):0;
+}
+
+function normalizeStaff(s,idx=0){
+  const id=safeKey(s?.id||genId('s'));
+  return {
+    id,
+    name:String(s?.name||'').trim(),
+    position:String(s?.position||'').trim(),
+    group:String(s?.group||'').trim(),
+    active:s?.active!==false&&s?.active!=='false',
+    passwordHash:typeof s?.passwordHash==='string'?s.passwordHash:'',
+    createdAt:Number(s?.createdAt)||parseIdTime(id)||idx+1
+  };
+}
+
+function normalizeDirective(d,idx=0){
+  return {
+    id:safeKey(d?.id||('d_legacy_'+idx)),
+    date:d?.date||new Date().toISOString(),
+    content:String(d?.content||''),
+    by:String(d?.by||'Chỉ huy')
+  };
+}
+
+function normalizeUpdate(u,taskId,idx=0){
+  const id=safeKey(u?.id||('u_'+safeKey(taskId)+'_'+idx));
+  const directives=toArray(u?.directives).map((d,i)=>normalizeDirective(d,i)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const attachments=toArray(u?.attachments).filter(f=>f&&typeof f==='object'&&isSafeDataUrl(f.data)).map(f=>({
+    name:String(f.name||'tep-dinh-kem'),
+    type:String(f.type||'application/octet-stream'),
+    size:Number(f.size)||0,
+    data:f.data
+  }));
+  return {
+    id,
+    staffId:u?.staffId?safeKey(u.staffId):'',
+    date:u?.date||new Date().toISOString(),
+    progress:Math.max(0,Math.min(100,Number(u?.progress)||0)),
+    content:String(u?.content||''),
+    obstacle:String(u?.obstacle||''),
+    attachments,
+    directives,
+    directive:String(u?.directive||''),
+    by:String(u?.by||'')
+  };
+}
+
+function computeTaskProgress(t){
+  const ids=Array.isArray(t?.staffIds)&&t.staffIds.length?t.staffIds:(t?.staffId?[t.staffId]:[]);
+  const sp=t?.staffProgress;
+  if(sp&&typeof sp==='object'&&ids.length){
+    const hasAny=ids.some(id=>typeof sp[id]==='number'&&!isNaN(sp[id]));
+    if(hasAny){
+      const sum=ids.reduce((acc,id)=>acc+Math.max(0,Math.min(100,Number(sp[id])||0)),0);
+      return Math.round(sum/ids.length);
+    }
+  }
+  return Math.max(0,Math.min(100,Number(t?.progress)||0));
+}
+
+function normalizeTask(t,idx=0){
+  const id=safeKey(t?.id||genId('t'));
+  const rawStaffIds=toArray(t?.staffIds).map(safeKey).filter(Boolean);
+  const staffIds=rawStaffIds.length?rawStaffIds:(t?.staffId?[safeKey(t.staffId)]:[]);
+  const updates=toArray(t?.updates).map((u,i)=>normalizeUpdate(u,id,i)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const staffProgress={};
+  if(t?.staffProgress&&typeof t.staffProgress==='object'){
+    Object.keys(t.staffProgress).forEach(k=>{
+      const v=Number(t.staffProgress[k]);
+      if(!isNaN(v))staffProgress[safeKey(k)]=Math.max(0,Math.min(100,v));
+    });
+  }
+  const progress=computeTaskProgress({staffIds,staffProgress,progress:t?.progress});
+  return {
+    id,
+    title:String(t?.title||''),
+    staffIds,
+    staffId:staffIds[0]||'',
+    group:String(t?.group||''),
+    start:String(t?.start||''),
+    due:String(t?.due||''),
+    desc:String(t?.desc||''),
+    status:String(t?.status||'Mới giao'),
+    progress,
+    staffProgress,
+    createdAt:Number(t?.createdAt)||parseIdTime(id)||idx+1,
+    updates
+  };
+}
+
+function normalizeDb(raw){
+  const src=raw&&typeof raw==='object'?raw:{};
+  const staff=toArray(src.staff).map((s,i)=>normalizeStaff(s,i)).sort((a,b)=>(a.createdAt-b.createdAt)||a.id.localeCompare(b.id));
+  const tasks=toArray(src.tasks).map((t,i)=>normalizeTask(t,i)).sort((a,b)=>(b.createdAt-a.createdAt)||b.id.localeCompare(a.id));
+  const activity=toArray(src.activity).map((a,i)=>({
+    id:safeKey(a?.id||('a_legacy_'+i+'_'+String(a?.date||''))),
+    text:String(a?.text||''),
+    date:a?.date||new Date().toISOString()
+  })).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(-100);
+  return {staff,tasks,activity};
+}
+
+let db;
+try{
+  const savedRaw=localStorage.getItem(KEY);
+  db=savedRaw?normalizeDb(JSON.parse(savedRaw)):normalizeDb(sample());
+}catch(e){
+  db=normalizeDb(sample());
+}
+
+let commanderAuthenticated=false;
+let selectedOfficerId=localStorage.getItem(OFFICER_KEY)||'';
 let authenticatedOfficerId=''; // Chỉ lưu trong phiên làm việc hiện tại, bắt buộc xác thực mật khẩu khi chọn tên
 let pendingOfficerId='';
 let pendingOfficerSetup=false;
+let initialSyncDone=false;
+let cloudSyncState='connecting';
 
-const PASSKEY='cua_an_commander_password_hash_v1';
+function updateSyncBadge(state,detail){
+  cloudSyncState=state;
+  const el=document.getElementById('syncStatus');
+  if(!el)return;
+  el.classList.remove('online','error','clickable');
+  if(state==='online'){
+    el.classList.add('online');
+    el.textContent='Đã đồng bộ trực tuyến';
+    el.title='Dữ liệu đang được đồng bộ thời gian thực giữa các thiết bị';
+    el.onclick=null;
+  }else if(state==='offline'){
+    el.classList.add('error','clickable');
+    el.textContent='Ngoại tuyến (bấm thử lại)';
+    el.title=detail||'Mất kết nối máy chủ. Bấm để thử kết nối lại.';
+    el.onclick=()=>cloudSync.reconnect();
+  }else if(state==='error'){
+    el.classList.add('error','clickable');
+    el.textContent='Lỗi đồng bộ (bấm thử lại)';
+    el.title=detail||'Không thể đồng bộ dữ liệu đám mây. Bấm để thử lại.';
+    el.onclick=()=>cloudSync.reconnect();
+  }else{
+    el.textContent='Đang kết nối...';
+    el.title='Đang tải dữ liệu dùng chung từ máy chủ...';
+    el.onclick=null;
+  }
+}
+
+const saveLocal=()=>{localStorage.setItem(KEY,JSON.stringify(db))};
+const save=()=>saveLocal();
+
+function serializeUpdateForCloud(u){
+  const directivesMap={};
+  (u.directives||[]).forEach(d=>{directivesMap[d.id]=d});
+  return {
+    id:u.id,
+    staffId:u.staffId||'',
+    date:u.date,
+    progress:Number(u.progress)||0,
+    content:u.content||'',
+    obstacle:u.obstacle||'',
+    attachments:u.attachments||[],
+    directives:directivesMap,
+    directive:u.directive||'',
+    by:u.by||''
+  };
+}
+
+function serializeTaskForCloud(t){
+  const updatesMap={};
+  (t.updates||[]).forEach(u=>{updatesMap[u.id]=serializeUpdateForCloud(u)});
+  return {
+    id:t.id,
+    title:t.title,
+    staffIds:t.staffIds||[],
+    staffId:t.staffId||'',
+    group:t.group||'',
+    start:t.start||'',
+    due:t.due||'',
+    desc:t.desc||'',
+    status:t.status||'Mới giao',
+    progress:Number(t.progress)||0,
+    staffProgress:t.staffProgress||{},
+    createdAt:Number(t.createdAt)||Date.now(),
+    updates:updatesMap
+  };
+}
+
+function serializeDbForCloud(srcDb,commanderHash){
+  const staffMap={},tasksMap={},actMap={};
+  (srcDb.staff||[]).forEach(s=>{staffMap[s.id]=s});
+  (srcDb.tasks||[]).forEach(t=>{tasksMap[t.id]=serializeTaskForCloud(t)});
+  (srcDb.activity||[]).forEach(a=>{actMap[a.id]=a});
+  return {
+    commanderPasswordHash:commanderHash||'',
+    staff:staffMap,
+    tasks:tasksMap,
+    activity:actMap
+  };
+}
+
+const cloudSync=(function(){
+  const h='https://';
+  const cdn=h+'www.gstatic.com/firebasejs/10.12.2/';
+  const firebaseConfig={
+    apiKey:'AIzaSyBsWR6PJkb4wF_La1PU7sOJyPM5YTNNa7w',
+    authDomain:'dieuhanhchiendich.firebaseapp.com',
+    databaseURL:h+'dieuhanhchiendich-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId:'dieuhanhchiendich',
+    storageBucket:'dieuhanhchiendich.firebasestorage.app',
+    messagingSenderId:'604450916960',
+    appId:'1:604450916960:web:c7e89729eb9d61ecbd9906'
+  };
+
+  let rootRef=null;
+  let legacyRef=null;
+  let connectedRef=null;
+  let listenerBound=false;
+  let initInProgress=false;
+  let scriptsLoaded=false;
+
+  function loadScript(src){
+    return new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=src;
+      s.onload=resolve;
+      s.onerror=()=>reject(new Error('Không tải được '+src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function handleWriteError(err){
+    console.error('Firebase write error:',err);
+    updateSyncBadge('error',err?.message||'Lỗi ghi dữ liệu lên máy chủ');
+    toast('Cảnh báo: Không đồng bộ được lên máy chủ ('+(err?.code||err?.message||'mất mạng')+'). Kiểm tra kết nối rồi thử lại.');
+  }
+
+  function applyCloudSnapshot(val){
+    if(!val||typeof val!=='object')return false;
+    const prevDbJson=JSON.stringify(db);
+    const prevPass=localStorage.getItem(PASSKEY)||'';
+    const nextDb=normalizeDb(val);
+    const nextPass=typeof val.commanderPasswordHash==='string'?val.commanderPasswordHash:'';
+
+    let changed=false;
+    if(nextPass!==prevPass){
+      if(nextPass)localStorage.setItem(PASSKEY,nextPass);
+      else localStorage.removeItem(PASSKEY);
+      changed=true;
+    }
+    if(JSON.stringify(nextDb)!==prevDbJson){
+      db=nextDb;
+      saveLocal();
+      changed=true;
+    }
+
+    if(authenticatedOfficerId){
+      const curStaff=db.staff.find(s=>s.id===authenticatedOfficerId);
+      if(!curStaff||!curStaff.active||!curStaff.passwordHash){
+        authenticatedOfficerId='';
+        toast('Phiên cán bộ đã khóa do hồ sơ hoặc mật khẩu vừa được cập nhật.');
+        changed=true;
+      }
+    }
+    if(selectedOfficerId&&!db.staff.some(s=>s.id===selectedOfficerId&&s.active)){
+      selectedOfficerId='';
+      authenticatedOfficerId='';
+      localStorage.removeItem(OFFICER_KEY);
+      changed=true;
+    }
+    return changed;
+  }
+
+  function finishInitialSetupPrompt(){
+    initialSyncDone=true;
+    if(!localStorage.getItem(PASSKEY)&&document.getElementById('authModal').classList.contains('hidden')){
+      document.getElementById('role').value='officer';
+      openAuth(true);
+    }
+  }
+
+  function attachRealtimeListener(){
+    if(listenerBound||!rootRef)return;
+    listenerBound=true;
+    rootRef.on('value',snap=>{
+      if(snap.exists()){
+        const changed=applyCloudSnapshot(snap.val());
+        if(changed)renderAll();
+      }
+      if(cloudSyncState!=='offline')updateSyncBadge('online');
+    },err=>{
+      console.error('Firebase read error:',err);
+      updateSyncBadge('error',err?.message||'Lỗi đọc dữ liệu trực tuyến');
+    });
+  }
+
+  async function bootstrap(){
+    if(initInProgress)return;
+    initInProgress=true;
+    updateSyncBadge('connecting');
+    try{
+      if(!scriptsLoaded){
+        await loadScript(cdn+'firebase-app-compat.js');
+        await loadScript(cdn+'firebase-database-compat.js');
+        scriptsLoaded=true;
+      }
+      if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+      rootRef=firebase.database().ref(CLOUD_ROOT);
+      legacyRef=firebase.database().ref(LEGACY_CLOUD_ROOT);
+      connectedRef=firebase.database().ref('.info/connected');
+
+      connectedRef.on('value',snap=>{
+        if(!initialSyncDone)return;
+        if(snap.val()===true)updateSyncBadge('online');
+        else updateSyncBadge('offline','Mất kết nối tới máy chủ Firebase');
+      });
+
+      const snap=await Promise.race([
+        rootRef.once('value'),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('Quá thời gian chờ kết nối máy chủ')),8000))
+      ]);
+
+      const val=snap.val();
+      if(val&&(val.staff||val.tasks||val.commanderPasswordHash)){
+        applyCloudSnapshot(val);
+        updateSyncBadge('online');
+      }else{
+        const legSnap=await legacyRef.once('value');
+        const leg=legSnap.val();
+        if(leg&&(leg[KEY]||leg[PASSKEY])){
+          let legDb=sample();
+          try{if(leg[KEY])legDb=JSON.parse(leg[KEY])||sample()}catch(e){}
+          const migrated=serializeDbForCloud(normalizeDb(legDb),leg[PASSKEY]||'');
+          const tx=await rootRef.transaction(cur=>cur&& (cur.staff||cur.tasks||cur.commanderPasswordHash)?undefined:migrated);
+          const finalVal=tx.snapshot?.val()||migrated;
+          applyCloudSnapshot(finalVal);
+          updateSyncBadge('online');
+        }else{
+          const initialPayload=serializeDbForCloud(db,localStorage.getItem(PASSKEY)||'');
+          const tx=await rootRef.transaction(cur=>cur&&(cur.staff||cur.tasks||cur.commanderPasswordHash)?undefined:initialPayload);
+          const finalVal=tx.snapshot?.val()||initialPayload;
+          applyCloudSnapshot(finalVal);
+          updateSyncBadge('online');
+        }
+      }
+
+      attachRealtimeListener();
+      finishInitialSetupPrompt();
+      renderAll();
+    }catch(err){
+      console.error('Firebase init failed:',err);
+      updateSyncBadge('error',err?.message||'Không thể kết nối Firebase');
+      finishInitialSetupPrompt();
+      renderAll();
+      toast('Không kết nối được máy chủ đồng bộ. Đang dùng dữ liệu trên thiết bị.');
+    }finally{
+      initInProgress=false;
+    }
+  }
+
+  return {
+    init:bootstrap,
+    reconnect:()=>{listenerBound=false;bootstrap()},
+    isReady:()=>initialSyncDone,
+    async setCommanderPassword(hash,isInitial){
+      if(!rootRef)return {ok:true,conflict:false};
+      try{
+        if(isInitial){
+          let conflictHash='';
+          const tx=await rootRef.child('commanderPasswordHash').transaction(cur=>{
+            if(cur){conflictHash=cur;return undefined}
+            return hash;
+          });
+          if(!tx.committed){
+            const snap=await rootRef.child('commanderPasswordHash').once('value');
+            conflictHash=snap.val()||conflictHash;
+            if(conflictHash)return {ok:false,conflict:true,existingHash:conflictHash};
+          }
+          return {ok:true,conflict:false};
+        }
+        await rootRef.child('commanderPasswordHash').set(hash);
+        return {ok:true,conflict:false};
+      }catch(err){handleWriteError(err);return {ok:false,conflict:false,error:err}}
+    },
+    async setOfficerPassword(staffId,hash,isInitial){
+      if(!rootRef)return {ok:true,conflict:false};
+      const ref=rootRef.child('staff/'+safeKey(staffId)+'/passwordHash');
+      try{
+        if(isInitial){
+          let conflictHash='';
+          const tx=await ref.transaction(cur=>{
+            if(cur){conflictHash=cur;return undefined}
+            return hash;
+          });
+          if(!tx.committed){
+            const snap=await ref.once('value');
+            conflictHash=snap.val()||conflictHash;
+            if(conflictHash)return {ok:false,conflict:true,existingHash:conflictHash};
+          }
+          return {ok:true,conflict:false};
+        }
+        await ref.set(hash);
+        return {ok:true,conflict:false};
+      }catch(err){handleWriteError(err);return {ok:false,conflict:false,error:err}}
+    },
+    saveStaff(staffObj,isNew){
+      if(!rootRef)return;
+      const ref=rootRef.child('staff/'+staffObj.id);
+      const p=isNew?ref.set(staffObj):ref.update({
+        id:staffObj.id,
+        name:staffObj.name,
+        position:staffObj.position,
+        group:staffObj.group,
+        active:staffObj.active
+      });
+      p.catch(handleWriteError);
+    },
+    removeStaff(staffId){
+      if(!rootRef)return;
+      rootRef.child('staff/'+safeKey(staffId)).remove().catch(handleWriteError);
+    },
+    saveTask(taskObj,isNew){
+      if(!rootRef)return;
+      const ref=rootRef.child('tasks/'+taskObj.id);
+      const p=isNew?ref.set(serializeTaskForCloud(taskObj)):ref.update({
+        title:taskObj.title,
+        staffIds:taskObj.staffIds,
+        staffId:taskObj.staffId,
+        group:taskObj.group,
+        start:taskObj.start,
+        due:taskObj.due,
+        desc:taskObj.desc
+      });
+      p.catch(handleWriteError);
+    },
+    removeTask(taskId){
+      if(!rootRef)return;
+      rootRef.child('tasks/'+safeKey(taskId)).remove().catch(handleWriteError);
+    },
+    async addReport(taskObj,updateObj,staffId,myProgress){
+      if(!rootRef)return true;
+      const taskRef=rootRef.child('tasks/'+taskObj.id);
+      try{
+        const patch={};
+        patch['updates/'+updateObj.id]=serializeUpdateForCloud(updateObj);
+        patch['staffProgress/'+safeKey(staffId)]=myProgress;
+        await taskRef.update(patch);
+
+        const spSnap=await taskRef.child('staffProgress').once('value');
+        const mergedSp=spSnap.val()||taskObj.staffProgress||{};
+        taskObj.staffProgress=mergedSp;
+        const ids=taskStaffIds(taskObj);
+        const overall=computeTaskProgress({staffIds:ids,staffProgress:mergedSp,progress:myProgress});
+        let nextStatus=taskObj.status;
+        if(nextStatus!=='Hoàn thành'){
+          const allDone=ids.length>0&&ids.every(id=>(Number(mergedSp[id])||0)>=100);
+          nextStatus=allDone?'Chờ chỉ huy':'Đang thực hiện';
+        }
+        taskObj.progress=overall;
+        taskObj.status=nextStatus;
+        await taskRef.update({progress:overall,status:nextStatus});
+        return true;
+      }catch(err){
+        handleWriteError(err);
+        return false;
+      }
+    },
+    addDirective(taskId,updateId,directiveObj,nextStatus){
+      if(!rootRef)return;
+      const patch={};
+      patch['updates/'+safeKey(updateId)+'/directives/'+directiveObj.id]=directiveObj;
+      if(nextStatus)patch['status']=nextStatus;
+      rootRef.child('tasks/'+safeKey(taskId)).update(patch).catch(handleWriteError);
+    },
+    setTaskStatus(taskId,status){
+      if(!rootRef)return;
+      rootRef.child('tasks/'+safeKey(taskId)).update({status}).catch(handleWriteError);
+    },
+    pushActivity(actObj){
+      if(!rootRef)return;
+      rootRef.child('activity/'+actObj.id).set(actObj).catch(handleWriteError);
+    },
+    replaceWorkspaceData(nextDb){
+      if(!rootRef)return;
+      const payload=serializeDbForCloud(nextDb,localStorage.getItem(PASSKEY)||'');
+      rootRef.update({
+        staff:payload.staff,
+        tasks:payload.tasks,
+        activity:payload.activity
+      }).catch(handleWriteError);
+    }
+  };
+})();
+
 async function digestPassword(value){const bytes=new TextEncoder().encode(value);const hash=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 
 // --- XÁC THỰC CHỈ HUY ---
-function openAuth(setup=false){pendingRole='commander';document.getElementById('authTitle').textContent=setup?'Thiết lập mật khẩu chỉ huy':'Xác thực chế độ chỉ huy';document.getElementById('authHint').textContent=setup?'Tạo mật khẩu riêng để bảo vệ chế độ chỉ huy. Mật khẩu tối thiểu 8 ký tự.':'Nhập mật khẩu để truy cập chức năng chỉ huy.';document.getElementById('authLabel').textContent=setup?'Tạo mật khẩu chỉ huy':'Mật khẩu chỉ huy';document.getElementById('authPassword').value='';document.getElementById('authPassword').minLength=8;document.getElementById('authPassword').autocomplete=setup?'new-password':'current-password';document.getElementById('authSubmit').textContent=setup?'Lưu mật khẩu':'Đăng nhập';document.getElementById('authCancel').classList.toggle('hidden',setup);document.getElementById('authModal').classList.remove('hidden');setTimeout(()=>document.getElementById('authPassword').focus(),50)}
+function openAuth(setup=false){document.getElementById('authTitle').textContent=setup?'Thiết lập mật khẩu chỉ huy':'Xác thực chế độ chỉ huy';document.getElementById('authHint').textContent=setup?'Tạo mật khẩu riêng để bảo vệ chế độ chỉ huy. Mật khẩu tối thiểu 8 ký tự.':'Nhập mật khẩu để truy cập chức năng chỉ huy.';document.getElementById('authLabel').textContent=setup?'Tạo mật khẩu chỉ huy':'Mật khẩu chỉ huy';document.getElementById('authPassword').value='';document.getElementById('authPassword').minLength=8;document.getElementById('authPassword').autocomplete=setup?'new-password':'current-password';document.getElementById('authSubmit').textContent=setup?'Lưu mật khẩu':'Đăng nhập';document.getElementById('authCancel').classList.toggle('hidden',setup);document.getElementById('authModal').classList.remove('hidden');setTimeout(()=>document.getElementById('authPassword').focus(),50)}
 function cancelCommanderLogin(){document.getElementById('authModal').classList.add('hidden');document.getElementById('role').value='officer';commanderAuthenticated=false;renderAll()}
-document.getElementById('authForm').addEventListener('submit',async e=>{e.preventDefault();let value=document.getElementById('authPassword').value;if(value.length<8){toast('Mật khẩu phải có ít nhất 8 ký tự.');return}try{let stored=localStorage.getItem(PASSKEY),hash=await digestPassword(value);if(!stored){localStorage.setItem(PASSKEY,hash);commanderAuthenticated=true;document.getElementById('authModal').classList.add('hidden');document.getElementById('role').value='commander';toast('Đã thiết lập mật khẩu chỉ huy');renderAll();return}if(hash!==stored){toast('Mật khẩu không chính xác.');document.getElementById('authPassword').value='';return}commanderAuthenticated=true;document.getElementById('authModal').classList.add('hidden');document.getElementById('role').value='commander';renderAll();toast('Đăng nhập chế độ chỉ huy thành công')}catch(err){alert('Trình duyệt không hỗ trợ chức năng mã hóa mật khẩu. Vui lòng sử dụng phiên bản Chrome hoặc Edge mới.')}});
+document.getElementById('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let value=document.getElementById('authPassword').value;
+  if(value.length<8){toast('Mật khẩu phải có ít nhất 8 ký tự.');return}
+  try{
+    let stored=localStorage.getItem(PASSKEY),hash=await digestPassword(value);
+    if(!stored){
+      const res=await cloudSync.setCommanderPassword(hash,true);
+      if(res.conflict&&res.existingHash){
+        localStorage.setItem(PASSKEY,res.existingHash);
+        toast('Chỉ huy khác vừa thiết lập mật khẩu trên hệ thống. Vui lòng đăng nhập bằng mật khẩu đó.');
+        openAuth(false);
+        return;
+      }
+      localStorage.setItem(PASSKEY,hash);
+      commanderAuthenticated=true;
+      document.getElementById('authModal').classList.add('hidden');
+      document.getElementById('role').value='commander';
+      toast('Đã thiết lập mật khẩu chỉ huy');
+      renderAll();
+      return;
+    }
+    if(hash!==stored){toast('Mật khẩu không chính xác.');document.getElementById('authPassword').value='';return}
+    commanderAuthenticated=true;
+    document.getElementById('authModal').classList.add('hidden');
+    document.getElementById('role').value='commander';
+    renderAll();
+    toast('Đăng nhập chế độ chỉ huy thành công');
+  }catch(err){alert('Trình duyệt không hỗ trợ chức năng mã hóa mật khẩu. Vui lòng sử dụng phiên bản Chrome hoặc Edge mới.')}
+});
 
 // --- XÁC THỰC & QUẢN LÝ MẬT KHẨU CÁN BỘ ---
 const isOfficerVerified=()=>Boolean(selectedOfficerId && authenticatedOfficerId===selectedOfficerId);
@@ -215,7 +748,7 @@ function cancelOfficerAuth(){
   if(!isOfficerVerified()){
     selectedOfficerId='';
     authenticatedOfficerId='';
-    localStorage.removeItem('cua_an_selected_officer_v1');
+    localStorage.removeItem(OFFICER_KEY);
   }
   renderAll();
 }
@@ -231,12 +764,20 @@ document.getElementById('officerAuthForm').addEventListener('submit',async e=>{
     if(pendingOfficerSetup){
       const confirm=document.getElementById('offAuthConfirm').value;
       if(pass!==confirm){toast('Mật khẩu nhập lại không khớp.');return}
+      const res=await cloudSync.setOfficerPassword(staff.id,hash,true);
+      if(res.conflict&&res.existingHash){
+        staff.passwordHash=res.existingHash;
+        saveLocal();
+        toast('Tài khoản này vừa được tạo mật khẩu trên thiết bị khác. Vui lòng nhập mật khẩu để mở khóa.');
+        openOfficerAuthModal(staff.id);
+        return;
+      }
       staff.passwordHash=hash;
       log(`Cán bộ ${staff.name} đã thiết lập mật khẩu cá nhân`);
-      save();
+      saveLocal();
       selectedOfficerId=staff.id;
       authenticatedOfficerId=staff.id;
-      localStorage.setItem('cua_an_selected_officer_v1',staff.id);
+      localStorage.setItem(OFFICER_KEY,staff.id);
       document.getElementById('officerAuthModal').classList.add('hidden');
       pendingOfficerId='';
       renderAll();
@@ -251,7 +792,7 @@ document.getElementById('officerAuthForm').addEventListener('submit',async e=>{
     }
     selectedOfficerId=staff.id;
     authenticatedOfficerId=staff.id;
-    localStorage.setItem('cua_an_selected_officer_v1',staff.id);
+    localStorage.setItem(OFFICER_KEY,staff.id);
     document.getElementById('officerAuthModal').classList.add('hidden');
     pendingOfficerId='';
     renderAll();
@@ -264,7 +805,7 @@ document.getElementById('officerAuthForm').addEventListener('submit',async e=>{
 function logoutOfficer(){
   authenticatedOfficerId='';
   selectedOfficerId='';
-  localStorage.removeItem('cua_an_selected_officer_v1');
+  localStorage.removeItem(OFFICER_KEY);
   renderAll();
   toast('Đã khóa / thoát phiên làm việc của cán bộ');
 }
@@ -287,9 +828,11 @@ async function handleOfficerPasswordUpdate(oldPass,newPass,confirmPass,onSuccess
   if(newPass!==confirmPass){toast('Mật khẩu mới nhập lại không khớp.');return}
   try{
     if(await digestPassword(oldPass)!==staff.passwordHash){toast('Mật khẩu hiện tại không chính xác.');return}
-    staff.passwordHash=await digestPassword(newPass);
+    const newHash=await digestPassword(newPass);
+    staff.passwordHash=newHash;
+    await cloudSync.setOfficerPassword(staff.id,newHash,false);
     log(`Cán bộ ${staff.name} đã đổi mật khẩu cá nhân`);
-    save();
+    saveLocal();
     onSuccess();
     toast('Đã cập nhật mật khẩu cá nhân thành công');
   }catch(err){
@@ -324,8 +867,9 @@ function resetOfficerPasswordByCommander(id){
   if(!confirm(`Đặt lại (xóa) mật khẩu cá nhân của cán bộ "${s.name}"? Khi cán bộ chọn tên mình lần tới sẽ được tạo mật khẩu mới.`))return;
   s.passwordHash='';
   if(authenticatedOfficerId===id)authenticatedOfficerId='';
+  cloudSync.setOfficerPassword(s.id,'',false);
   log(`Chỉ huy đặt lại mật khẩu cá nhân của cán bộ: ${s.name}`);
-  save();
+  saveLocal();
   renderAll();
   toast(`Đã đặt lại mật khẩu của ${s.name}`);
 }
@@ -338,17 +882,30 @@ function goToOfficerLogin(){
   },60);
 }
 
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const staffName=id=>db.staff.find(s=>s.id===id)?.name||'Cán bộ đã ngừng hiển thị';
 const taskStaffIds=t=>Array.isArray(t.staffIds)&&t.staffIds.length?t.staffIds:(t.staffId?[t.staffId]:[]);
 const taskStaffNames=t=>taskStaffIds(t).map(staffName).join(', ');
 const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('vi-VN'):'Chưa xác định';
-const toast=m=>{let x=document.getElementById('toast');x.textContent=m;x.style.display='block';setTimeout(()=>x.style.display='none',2600)};
+const toast=m=>{let x=document.getElementById('toast');x.textContent=m;x.style.display='block';clearTimeout(x._tid);x._tid=setTimeout(()=>x.style.display='none',2800)};
 const isLate=t=>t.status!=='Hoàn thành'&&t.due&&new Date(t.due+'T23:59:59')<new Date();
 document.getElementById('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));renderAll()});
-document.getElementById('role').addEventListener('change',e=>{let wanted=e.target.value;if(wanted==='commander'&&!commanderAuthenticated){e.target.value='officer';if(!localStorage.getItem(PASSKEY))openAuth(true);else openAuth(false);return}if(wanted==='officer'){commanderAuthenticated=false}renderAll()});
+document.getElementById('role').addEventListener('change',e=>{
+  let wanted=e.target.value;
+  if(wanted==='commander'&&!commanderAuthenticated){
+    e.target.value='officer';
+    if(!cloudSync.isReady()){
+      toast('Đang đồng bộ dữ liệu từ máy chủ, vui lòng đợi giây lát...');
+      return;
+    }
+    if(!localStorage.getItem(PASSKEY))openAuth(true);
+    else openAuth(false);
+    return;
+  }
+  if(wanted==='officer')commanderAuthenticated=false;
+  renderAll();
+});
 
 function renderAll(){
   let isCommander=document.getElementById('role').value==='commander'&&commanderAuthenticated;
@@ -357,9 +914,9 @@ function renderAll(){
   document.getElementById('officerWorkspace').classList.toggle('hidden',isCommander);
   document.getElementById('tasksHeading').textContent=isCommander?'Quản lý và giao nhiệm vụ':'Nhiệm vụ được giao cho cán bộ';
   document.getElementById('addStaffBtn').classList.toggle('hidden',!isCommander);
-  document.getElementById('staffForm').classList.add('hidden');
+  if(!isCommander)document.getElementById('staffForm').classList.add('hidden');
+  if(!isCommander)document.getElementById('taskForm').classList.add('hidden');
 
-  // Panel đổi mật khẩu ở tab Dữ liệu
   const cmdPassPanel=document.getElementById('commanderChangePassPanel');
   if(cmdPassPanel)cmdPassPanel.classList.toggle('hidden',!isCommander);
   const offPassPanel=document.getElementById('officerChangePassPanel');
@@ -405,29 +962,80 @@ function renderStats(){
 
 function statusTag(t){if(isLate(t))return '<span class="tag late">Quá hạn</span>';let c={'Hoàn thành':'done','Đang thực hiện':'doing','Chờ chỉ huy':'wait','Mới giao':'wait'}[t.status]||'';return `<span class="tag ${c}">${esc(t.status)}</span>`}
 
+function officerTaskProgress(t,officerId){
+  if(t.staffProgress&&typeof t.staffProgress[officerId]==='number')return t.staffProgress[officerId];
+  const own=(t.updates||[]).filter(u=>u.staffId===officerId);
+  if(own.length)return Number(own[own.length-1].progress)||0;
+  return taskStaffIds(t).length<=1?(Number(t.progress)||0):0;
+}
+
 function renderTasks(){
   let q=(document.getElementById('taskSearch')?.value||'').toLowerCase(),f=document.getElementById('taskFilter')?.value||'',commander=document.getElementById('role').value==='commander'&&commanderAuthenticated;
   let verifiedId=activeOfficerId();
   let arr=db.tasks.filter(t=>(commander||(!!verifiedId&&taskStaffIds(t).includes(verifiedId)))&&(!f||t.status===f)&&(`${t.title} ${taskStaffNames(t)} ${t.group}`.toLowerCase().includes(q)));
   document.getElementById('taskList').innerHTML=arr.length?arr.map(t=>{
     let ownUpdates=(t.updates||[]).filter(u=>commander||u.staffId===verifiedId);
-    return `<div class="item"><div class="itemtop"><div><b>${esc(t.title)}</b><div class="muted">${esc(commander?taskStaffNames(t):'Giao cho: '+staffName(verifiedId))} · ${esc(t.group||'Chưa xác định lĩnh vực')} · Hạn ${fmt(t.due)}</div></div>${statusTag(t)}</div>${!commander&&t.desc?`<p><b>Yêu cầu của chỉ huy:</b> ${esc(t.desc)}</p>`:''}<div class="progress"><i style="width:${Number(t.progress)||0}%"></i></div><div class="row"><span class="muted">Tiến độ: ${t.progress||0}% · Lượt báo cáo: ${ownUpdates.length}</span><div class="actions">${commander?`<button class="small secondary" onclick="editTask('${t.id}')">Sửa</button>`:''}<button class="small" onclick="updateTask('${t.id}')">${commander?'Xem báo cáo / chỉ đạo':'Cập nhật báo cáo'}</button>${commander?`<button class="small danger" onclick="deleteTask('${t.id}')">Xóa</button>`:''}</div></div></div>`;
+    let overallProg=computeTaskProgress(t);
+    let multi=!commander&&taskStaffIds(t).length>1;
+    let myProg=multi?officerTaskProgress(t,verifiedId):overallProg;
+    let progText=multi?`Tiến độ của bạn: ${myProg}% · Tiến độ chung: ${overallProg}% · Lượt báo cáo của bạn: ${ownUpdates.length}`:`Tiến độ: ${overallProg}% · Lượt báo cáo: ${ownUpdates.length}`;
+    return `<div class="item"><div class="itemtop"><div><b>${esc(t.title)}</b><div class="muted">${esc(commander?taskStaffNames(t):'Giao cho: '+staffName(verifiedId))} · ${esc(t.group||'Chưa xác định lĩnh vực')} · Hạn ${fmt(t.due)}</div></div>${statusTag(t)}</div>${!commander&&t.desc?`<p><b>Yêu cầu của chỉ huy:</b> ${esc(t.desc)}</p>`:''}<div class="progress"><i style="width:${multi?myProg:overallProg}%"></i></div><div class="row"><span class="muted">${progText}</span><div class="actions">${commander?`<button class="small secondary" onclick="editTask('${esc(t.id)}')">Sửa</button>`:''}<button class="small" onclick="updateTask('${esc(t.id)}')">${commander?'Xem báo cáo / chỉ đạo':'Cập nhật báo cáo'}</button>${commander&&t.status!=='Hoàn thành'?`<button class="small secondary" onclick="completeTask('${esc(t.id)}')">Duyệt hoàn thành</button>`:''}${commander&&t.status==='Hoàn thành'?`<button class="small secondary" onclick="reopenTask('${esc(t.id)}')">Mở lại</button>`:''}${commander?`<button class="small danger" onclick="deleteTask('${esc(t.id)}')">Xóa</button>`:''}</div></div></div>`;
   }).join(''):`<div class="empty">${commander?'Không có nhiệm vụ phù hợp.':verifiedId?'Hiện chưa có nhiệm vụ giao cho cán bộ này.':'Vui lòng chọn họ tên cán bộ và xác thực mật khẩu cá nhân ở phía trên để xem nhiệm vụ được giao.'}</div>`;
 }
 
-function fillStaffSelect(selected=[]){let el=document.getElementById('tStaff');if(!el)return;let keep=selected.length?selected:[...el.selectedOptions].map(o=>o.value);el.innerHTML=db.staff.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}${x.group?' – '+esc(x.group):''}</option>`).join('');[...el.options].forEach(o=>o.selected=keep.includes(o.value))}
-function showTaskForm(){if(!db.staff.some(s=>s.active)){toast('Vui lòng thêm cán bộ trước.');return}document.getElementById('taskForm').classList.remove('hidden');document.getElementById('taskFormEl').reset();document.getElementById('taskId').value='';document.getElementById('tStart').value=new Date().toISOString().slice(0,10);document.getElementById('taskFormTitle').textContent='Tạo nhiệm vụ mới';fillStaffSelect([])}
+function fillStaffSelect(selected=[]){let el=document.getElementById('tStaff');if(!el)return;let keep=selected.length?selected:[...el.selectedOptions].map(o=>o.value);el.innerHTML=db.staff.filter(x=>x.active).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.group?' – '+esc(x.group):''}</option>`).join('');[...el.options].forEach(o=>o.selected=keep.includes(o.value))}
+function showTaskForm(){if(!db.staff.some(s=>s.active)){toast('Vui lòng thêm cán bộ trước.');return}document.getElementById('taskForm').classList.remove('hidden');document.getElementById('taskFormEl').reset();document.getElementById('taskId').value='';document.getElementById('tStart').value=localDateStr();document.getElementById('taskFormTitle').textContent='Tạo nhiệm vụ mới';fillStaffSelect([])}
 function hideTaskForm(){document.getElementById('taskForm').classList.add('hidden')}
-document.getElementById('taskFormEl').addEventListener('submit',e=>{e.preventDefault();let id=document.getElementById('taskId').value,old=db.tasks.find(t=>t.id===id),staffIds=[...document.getElementById('tStaff').selectedOptions].map(o=>o.value);if(!staffIds.length){toast('Vui lòng chọn ít nhất một cán bộ thực hiện.');return}let t={id:id||'t'+Date.now(),title:document.getElementById('tTitle').value.trim(),staffIds,staffId:staffIds[0],group:document.getElementById('tGroup').value.trim(),start:document.getElementById('tStart').value,due:document.getElementById('tDue').value,desc:document.getElementById('tDesc').value.trim(),status:old?.status||'Mới giao',progress:old?.progress||0,updates:old?.updates||[]};if(old)db.tasks=db.tasks.map(x=>x.id===id?t:x);else db.tasks.unshift(t);log((old?'Cập nhật':'Giao')+' nhiệm vụ: '+t.title+' cho '+staffIds.map(staffName).join(', '));save();hideTaskForm();renderAll();toast('Đã lưu nhiệm vụ')});
+document.getElementById('taskFormEl').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ chỉ huy mới có quyền giao hoặc sửa nhiệm vụ.');return}
+  let id=document.getElementById('taskId').value,old=db.tasks.find(t=>t.id===id),staffIds=[...document.getElementById('tStaff').selectedOptions].map(o=>o.value);
+  if(!staffIds.length){toast('Vui lòng chọn ít nhất một cán bộ thực hiện.');return}
+  let t={
+    id:id||genId('t'),
+    title:document.getElementById('tTitle').value.trim(),
+    staffIds,
+    staffId:staffIds[0],
+    group:document.getElementById('tGroup').value.trim(),
+    start:document.getElementById('tStart').value,
+    due:document.getElementById('tDue').value,
+    desc:document.getElementById('tDesc').value.trim(),
+    status:old?.status||'Mới giao',
+    progress:old?computeTaskProgress({staffIds,staffProgress:old.staffProgress,progress:old.progress}):0,
+    staffProgress:old?.staffProgress||{},
+    createdAt:old?.createdAt||Date.now(),
+    updates:old?.updates||[]
+  };
+  if(old)db.tasks=db.tasks.map(x=>x.id===id?t:x);else db.tasks.unshift(t);
+  cloudSync.saveTask(t,!old);
+  log((old?'Cập nhật':'Giao')+' nhiệm vụ: '+t.title+' cho '+staffIds.map(staffName).join(', '));
+  saveLocal();hideTaskForm();renderAll();toast('Đã lưu nhiệm vụ');
+});
 function editTask(id){let t=db.tasks.find(x=>x.id===id);if(!t)return;showTaskForm();document.getElementById('taskFormTitle').textContent='Chỉnh sửa nhiệm vụ';document.getElementById('taskId').value=t.id;document.getElementById('tTitle').value=t.title;fillStaffSelect(taskStaffIds(t));document.getElementById('tGroup').value=t.group;document.getElementById('tStart').value=t.start;document.getElementById('tDue').value=t.due;document.getElementById('tDesc').value=t.desc;window.scrollTo({top:0,behavior:'smooth'})}
-function deleteTask(id){if(!confirm('Xóa nhiệm vụ này?'))return;let t=db.tasks.find(x=>x.id===id);db.tasks=db.tasks.filter(x=>x.id!==id);log('Xóa nhiệm vụ: '+t.title);save();renderAll()}
+function deleteTask(id){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated))return;if(!confirm('Xóa nhiệm vụ này?'))return;let t=db.tasks.find(x=>x.id===id);db.tasks=db.tasks.filter(x=>x.id!==id);cloudSync.removeTask(id);log('Xóa nhiệm vụ: '+(t?.title||id));saveLocal();renderAll()}
+function completeTask(id){
+  if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated))return;
+  let t=db.tasks.find(x=>x.id===id);if(!t)return;
+  t.status='Hoàn thành';
+  cloudSync.setTaskStatus(t.id,'Hoàn thành');
+  log('Chỉ huy duyệt hoàn thành nhiệm vụ: '+t.title);
+  saveLocal();renderAll();toast('Đã đánh dấu hoàn thành nhiệm vụ');
+}
+function reopenTask(id){
+  if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated))return;
+  let t=db.tasks.find(x=>x.id===id);if(!t)return;
+  t.status='Đang thực hiện';
+  cloudSync.setTaskStatus(t.id,'Đang thực hiện');
+  log('Chỉ huy mở lại nhiệm vụ: '+t.title);
+  saveLocal();renderAll();toast('Đã mở lại nhiệm vụ');
+}
 
 function renderOfficerWorkspace(){
   let el=document.getElementById('officerIdentity');if(!el)return;
   let active=db.staff.filter(s=>s.active);
   el.innerHTML='<option value="">-- Chọn cán bộ --</option>'+active.map(s=>{
     const lockTag=s.passwordHash?' (Đã đặt mật khẩu)':' (Chưa tạo mật khẩu)';
-    return '<option value="'+s.id+'">'+esc(s.name)+(s.group?' – '+esc(s.group):'')+lockTag+'</option>';
+    return '<option value="'+esc(s.id)+'">'+esc(s.name)+(s.group?' – '+esc(s.group):'')+lockTag+'</option>';
   }).join('');
 
   if(active.some(s=>s.id===selectedOfficerId)){
@@ -435,7 +1043,7 @@ function renderOfficerWorkspace(){
   }else{
     selectedOfficerId='';
     authenticatedOfficerId='';
-    localStorage.removeItem('cua_an_selected_officer_v1');
+    localStorage.removeItem(OFFICER_KEY);
   }
 
   let banner=document.getElementById('officerAuthBanner');
@@ -458,7 +1066,7 @@ function renderOfficerWorkspace(){
         <div class="muted">${staff.passwordHash?'Vui lòng nhập mật khẩu cá nhân của bạn để mở khóa và thực hiện báo cáo.':'Bạn chưa tạo mật khẩu cá nhân. Hãy tạo mật khẩu riêng để bảo vệ tên và báo cáo của mình.'}</div>
       </div>
       <div class="actions">
-        <button class="small" onclick="openOfficerAuthModal('${staff.id}')">${staff.passwordHash?'Nhập mật khẩu mở khóa':'Tạo mật khẩu cá nhân'}</button>
+        <button class="small" onclick="openOfficerAuthModal('${esc(staff.id)}')">${staff.passwordHash?'Nhập mật khẩu mở khóa':'Tạo mật khẩu cá nhân'}</button>
         <button class="small secondary" onclick="logoutOfficer()">Chọn cán bộ khác</button>
       </div>`;
     host.innerHTML='<div class="empty">Nội dung nhiệm vụ và lịch sử báo cáo của cán bộ được bảo vệ bằng mật khẩu cá nhân.</div>';
@@ -481,17 +1089,20 @@ function renderOfficerWorkspace(){
   let tasks=db.tasks.filter(t=>taskStaffIds(t).includes(selectedOfficerId));
   let reports=tasks.flatMap(t=>(t.updates||[]).filter(u=>u.staffId===selectedOfficerId).map(u=>({t,u}))).sort((a,b)=>b.u.date.localeCompare(a.u.date));
   let summary='<div class="grid"><div class="stat"><b>'+tasks.length+'</b><span>Nhiệm vụ được giao</span></div><div class="stat"><b>'+tasks.filter(t=>t.status==='Hoàn thành').length+'</b><span>Đã hoàn thành</span></div><div class="stat"><b>'+reports.length+'</b><span>Lượt báo cáo cá nhân</span></div><div class="stat"><b>'+(reports.length?Math.round(reports.reduce((n,x)=>n+(Number(x.u.progress)||0),0)/reports.length):0)+'%</b><span>Tiến độ TB báo cáo</span></div></div><h3 style="margin-top:14px">Nhiệm vụ giao cho '+esc(staffName(selectedOfficerId))+'</h3>';
-  let taskHtml=tasks.length?tasks.map(t=>'<div class="item"><div class="itemtop"><b>'+esc(t.title)+'</b>'+statusTag(t)+'</div><div class="muted">Ngày giao: '+fmt(t.start)+' · Thời hạn: '+fmt(t.due)+' · '+esc(t.group||'Chưa xác định lĩnh vực')+'</div>'+(t.desc?'<p><b>Nội dung chỉ đạo:</b> '+esc(t.desc)+'</p>':'')+'<div class="row"><span class="muted">Tiến độ nhiệm vụ: '+(Number(t.progress)||0)+'%</span><button class="small" onclick="updateTask(\''+t.id+'\')">Báo cáo nhiệm vụ này</button></div></div>').join(''):'<div class="empty">Chưa có nhiệm vụ được giao.</div>';
+  let taskHtml=tasks.length?tasks.map(t=>{
+    const multi=taskStaffIds(t).length>1;
+    const myProg=officerTaskProgress(t,selectedOfficerId);
+    const overall=computeTaskProgress(t);
+    const progLabel=multi?`Tiến độ của bạn: ${myProg}% · Chung: ${overall}%`:`Tiến độ nhiệm vụ: ${overall}%`;
+    return '<div class="item"><div class="itemtop"><b>'+esc(t.title)+'</b>'+statusTag(t)+'</div><div class="muted">Ngày giao: '+fmt(t.start)+' · Thời hạn: '+fmt(t.due)+' · '+esc(t.group||'Chưa xác định lĩnh vực')+'</div>'+(t.desc?'<p><b>Nội dung chỉ đạo:</b> '+esc(t.desc)+'</p>':'')+'<div class="row"><span class="muted">'+progLabel+'</span><button class="small" onclick="updateTask(\''+esc(t.id)+'\')">Báo cáo nhiệm vụ này</button></div></div>';
+  }).join(''):'<div class="empty">Chưa có nhiệm vụ được giao.</div>';
   let reportHtml=reports.length?reports.map(({t,u})=>{let ds=u.directives||[];let directiveHtml=ds.length?'<div class="item" style="background:#eef6ff;margin-top:8px"><b>Ý kiến chỉ đạo tiếp theo của chỉ huy</b>'+ds.map(d=>'<p style="margin:6px 0">'+esc(d.content)+'</p><div class="muted">'+esc(d.by||'Chỉ huy')+' · '+new Date(d.date).toLocaleString('vi-VN')+'</div>').join('')+'</div>':'<div class="muted" style="margin-top:8px">Chưa có ý kiến chỉ đạo tiếp theo của chỉ huy.</div>';
   return '<div class="item"><b>'+esc(t.title)+'</b><div class="muted">'+new Date(u.date).toLocaleString('vi-VN')+' · Tiến độ '+(Number(u.progress)||0)+'%</div><p>'+esc(u.content||'')+'</p>'+(u.obstacle?'<p><b>Khó khăn:</b> '+esc(u.obstacle)+'</p>':'')+directiveHtml+'</div>'}).join(''):'<div class="empty">Cán bộ chưa gửi báo cáo nào.</div>';
   host.innerHTML=summary+taskHtml+'<h3 style="margin-top:16px">Lịch sử báo cáo riêng của '+esc(staffName(selectedOfficerId))+'</h3>'+reportHtml;
 }
 
 function selectOfficerIdentity(id){
-  if(!id){
-    logoutOfficer();
-    return;
-  }
+  if(!id){logoutOfficer();return}
   selectedOfficerId=id;
   if(authenticatedOfficerId!==id){
     authenticatedOfficerId='';
@@ -513,11 +1124,11 @@ function updateTask(id){
   document.getElementById('reportTaskInfo').textContent=t.title+' · Hạn hoàn thành: '+fmt(t.due);
   document.getElementById('progressTaskId').value=t.id;
   let ps=document.getElementById('progressStaff');
-  ps.innerHTML=`<option value="${selectedOfficerId}">${esc(staffName(selectedOfficerId))}</option>`;
+  ps.innerHTML=`<option value="${esc(selectedOfficerId)}">${esc(staffName(selectedOfficerId))}</option>`;
   ps.value=selectedOfficerId;
   ps.disabled=true;
   document.getElementById('progressContent').value='';
-  document.getElementById('progressValue').value=t.progress||0;
+  document.getElementById('progressValue').value=officerTaskProgress(t,selectedOfficerId);
   document.getElementById('progressObstacle').value='';
   document.getElementById('progressFiles').value='';
   document.getElementById('selectedFiles').innerHTML='';
@@ -527,96 +1138,131 @@ function updateTask(id){
 function closeReportModal(){document.getElementById('reportModal').classList.add('hidden')}
 document.getElementById('progressFiles').addEventListener('change',e=>{let fs=[...e.target.files];document.getElementById('selectedFiles').innerHTML=fs.map(f=>`<span class="filechip">${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</span>`).join('');if(fs.length>4||fs.some(f=>f.size>700*1024)){toast('Kiểm tra số lượng hoặc dung lượng tệp đính kèm.');}});
 function readFileData(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve({name:file.name,type:file.type||'application/octet-stream',size:file.size,data:r.result});r.onerror=reject;r.readAsDataURL(file)})}
-document.getElementById('progressForm').addEventListener('submit',async e=>{e.preventDefault();let t=db.tasks.find(x=>x.id===document.getElementById('progressTaskId').value);if(!t)return;if(!isOfficerVerified()){toast('Phiên xác thực cán bộ không hợp lệ. Vui lòng nhập mật khẩu cá nhân.');closeReportModal();return}let reportingStaff=activeOfficerId();if(!reportingStaff||!taskStaffIds(t).includes(reportingStaff)){toast('Vui lòng chọn đúng cán bộ được phân công thực hiện nhiệm vụ.');return}let files=[...document.getElementById('progressFiles').files];if(files.length>4){alert('Chỉ được đính kèm tối đa 4 tệp trong một lần báo cáo.');return}if(files.some(f=>f.size>700*1024)){alert('Có tệp vượt quá 700 KB. Vui lòng giảm dung lượng rồi đính kèm lại.');return}let attachments=[];try{for(let f of files)attachments.push(await readFileData(f))}catch(err){alert('Không đọc được tệp đính kèm.');return}let content=document.getElementById('progressContent').value.trim();if(!content)return;let p=Math.max(0,Math.min(100,Number(document.getElementById('progressValue').value)||0));t.progress=p;t.status=p===100?'Chờ chỉ huy':'Đang thực hiện';t.updates=t.updates||[];t.updates.push({id:'u'+Date.now(),staffId:reportingStaff,date:new Date().toISOString(),progress:p,content,obstacle:document.getElementById('progressObstacle').value.trim(),attachments,directives:[],directive:'',by:staffName(reportingStaff)});log(staffName(reportingStaff)+' báo cáo tiến độ ('+p+'%): '+t.title);try{save()}catch(err){t.updates.pop();alert('Không đủ dung lượng lưu trên trình duyệt. Hãy sao lưu dữ liệu, giảm dung lượng tệp đính kèm hoặc dùng bản máy chủ chính thức.');return}closeReportModal();renderAll();toast('Đã gửi báo cáo riêng của '+staffName(reportingStaff))});
-function addDirective(taskId,updateId){if(document.getElementById('role').value!=='commander'){toast('Chỉ chế độ chỉ huy mới được ghi ý kiến chỉ đạo.');return}let t=db.tasks.find(x=>x.id===taskId),u=t?.updates?.find(x=>x.id===updateId);if(!u)return;let box=document.getElementById('directive-'+updateId),value=box?.value.trim();if(!value){toast('Vui lòng nhập nội dung chỉ đạo.');return}u.directives=u.directives||[];u.directives.push({date:new Date().toISOString(),content:value,by:'Chỉ huy'});t.status='Đang thực hiện';log('Chỉ huy chỉ đạo tiếp theo: '+t.title);save();renderAll();toast('Đã ghi ý kiến chỉ đạo tiếp theo')}
-function downloadAttachment(taskId,updateId,index){let t=db.tasks.find(x=>x.id===taskId),u=t?.updates?.find(x=>x.id===updateId),f=u?.attachments?.[index];if(!f)return;let a=document.createElement('a');a.href=f.data;a.download=f.name||'tep-dinh-kem';document.body.appendChild(a);a.click();a.remove()}
+document.getElementById('progressForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let t=db.tasks.find(x=>x.id===document.getElementById('progressTaskId').value);if(!t)return;
+  if(!isOfficerVerified()){toast('Phiên xác thực cán bộ không hợp lệ. Vui lòng nhập mật khẩu cá nhân.');closeReportModal();return}
+  let reportingStaff=activeOfficerId();
+  if(!reportingStaff||!taskStaffIds(t).includes(reportingStaff)){toast('Vui lòng chọn đúng cán bộ được phân công thực hiện nhiệm vụ.');return}
+  let files=[...document.getElementById('progressFiles').files];
+  if(files.length>4){alert('Chỉ được đính kèm tối đa 4 tệp trong một lần báo cáo.');return}
+  if(files.some(f=>f.size>700*1024)){alert('Có tệp vượt quá 700 KB. Vui lòng giảm dung lượng rồi đính kèm lại.');return}
+  let attachments=[];
+  try{for(let f of files)attachments.push(await readFileData(f))}catch(err){alert('Không đọc được tệp đính kèm.');return}
+  let content=document.getElementById('progressContent').value.trim();if(!content)return;
+  let p=Math.max(0,Math.min(100,Number(document.getElementById('progressValue').value)||0));
+  t.staffProgress=t.staffProgress||{};
+  t.staffProgress[reportingStaff]=p;
+  t.progress=computeTaskProgress(t);
+  if(t.status!=='Hoàn thành'){
+    const ids=taskStaffIds(t);
+    const allDone=ids.length>0&&ids.every(id=>(Number(t.staffProgress[id])||0)>=100);
+    t.status=allDone?'Chờ chỉ huy':'Đang thực hiện';
+  }
+  const newUpdate={id:genId('u'),staffId:reportingStaff,date:new Date().toISOString(),progress:p,content,obstacle:document.getElementById('progressObstacle').value.trim(),attachments,directives:[],directive:'',by:staffName(reportingStaff)};
+  t.updates=t.updates||[];
+  t.updates.push(newUpdate);
+  log(staffName(reportingStaff)+' báo cáo tiến độ ('+p+'%): '+t.title);
+  try{saveLocal()}catch(err){t.updates.pop();alert('Không đủ dung lượng lưu trên trình duyệt. Hãy sao lưu dữ liệu hoặc giảm dung lượng tệp đính kèm.');return}
+  closeReportModal();
+  renderAll();
+  toast('Đã gửi báo cáo riêng của '+staffName(reportingStaff));
+  await cloudSync.addReport(t,newUpdate,reportingStaff,p);
+  saveLocal();
+  renderAll();
+});
+
+function addDirective(taskId,updateId){
+  if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ chế độ chỉ huy đã xác thực mới được ghi ý kiến chỉ đạo.');return}
+  let t=db.tasks.find(x=>x.id===taskId),u=t?.updates?.find(x=>x.id===updateId);if(!u)return;
+  let box=document.getElementById('directive-'+updateId),value=box?.value.trim();
+  if(!value){toast('Vui lòng nhập nội dung chỉ đạo.');return}
+  const dirObj={id:genId('d'),date:new Date().toISOString(),content:value,by:'Chỉ huy'};
+  u.directives=u.directives||[];
+  u.directives.push(dirObj);
+  const nextStatus=t.status==='Hoàn thành'?'Hoàn thành':'Đang thực hiện';
+  t.status=nextStatus;
+  if(box)box.value='';
+  cloudSync.addDirective(t.id,u.id,dirObj,nextStatus);
+  log('Chỉ huy chỉ đạo tiếp theo: '+t.title);
+  saveLocal();renderAll();toast('Đã ghi ý kiến chỉ đạo tiếp theo');
+}
+function downloadAttachment(taskId,updateId,index){let t=db.tasks.find(x=>x.id===taskId),u=t?.updates?.find(x=>x.id===updateId),f=u?.attachments?.[index];if(!f||!isSafeDataUrl(f.data))return;let a=document.createElement('a');a.href=f.data;a.download=f.name||'tep-dinh-kem';document.body.appendChild(a);a.click();a.remove()}
 
 function showStaffForm(){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ huy mới có quyền thêm hoặc sửa hồ sơ cán bộ.');return}document.getElementById('staffForm').classList.remove('hidden');document.getElementById('staffFormEl').reset();document.getElementById('staffId').value='';document.getElementById('staffFormTitle').textContent='Thêm cán bộ'}
 function hideStaffForm(){document.getElementById('staffForm').classList.add('hidden')}
-document.getElementById('staffFormEl').addEventListener('submit',e=>{e.preventDefault();if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Không có quyền chỉnh sửa danh sách cán bộ.');return}let id=document.getElementById('staffId').value,old=db.staff.find(s=>s.id===id);let s={id:id||'s'+Date.now(),name:document.getElementById('sName').value.trim(),position:document.getElementById('sPosition').value.trim(),group:document.getElementById('sGroup').value.trim(),active:document.getElementById('sActive').value==='true',passwordHash:old?.passwordHash||''};if(old)db.staff=db.staff.map(x=>x.id===id?s:x);else db.staff.push(s);log((old?'Sửa':'Thêm')+' hồ sơ cán bộ: '+s.name);save();hideStaffForm();renderAll();toast('Đã lưu cán bộ')});
+document.getElementById('staffFormEl').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Không có quyền chỉnh sửa danh sách cán bộ.');return}
+  let id=document.getElementById('staffId').value,old=db.staff.find(s=>s.id===id);
+  let s={id:id||genId('s'),name:document.getElementById('sName').value.trim(),position:document.getElementById('sPosition').value.trim(),group:document.getElementById('sGroup').value.trim(),active:document.getElementById('sActive').value==='true',passwordHash:old?.passwordHash||'',createdAt:old?.createdAt||Date.now()};
+  if(old)db.staff=db.staff.map(x=>x.id===id?s:x);else db.staff.push(s);
+  cloudSync.saveStaff(s,!old);
+  log((old?'Sửa':'Thêm')+' hồ sơ cán bộ: '+s.name);
+  saveLocal();hideStaffForm();renderAll();toast('Đã lưu cán bộ');
+});
 
 function renderStaff(){
   let commander=document.getElementById('role').value==='commander'&&commanderAuthenticated;
   let q=(document.getElementById('staffSearch')?.value||'').toLowerCase();
   let arr=db.staff.filter(s=>(s.name+' '+s.position+' '+s.group).toLowerCase().includes(q));
-  document.getElementById('staffList').innerHTML=arr.length?`<div style="overflow-x:auto"><table><thead><tr><th>Họ và tên</th><th>Chức vụ</th><th>Lĩnh vực công tác</th><th>Mật khẩu cá nhân</th><th>Trạng thái</th>${commander?'<th>Thao tác</th>':''}</tr></thead><tbody>${arr.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.position)}</td><td>${esc(s.group)}</td><td>${s.passwordHash?'<span class="tag done">Đã thiết lập</span>':'<span class="tag wait">Chưa tạo</span>'}</td><td>${s.active?'Đang công tác':'Ngừng hiển thị'}</td>${commander?`<td><div class="actions"><button class="small secondary" onclick="editStaff('${s.id}')">Sửa</button>${s.passwordHash?`<button class="small secondary" onclick="resetOfficerPasswordByCommander('${s.id}')" title="Xóa mật khẩu để cán bộ tự tạo lại">Đặt lại MK</button>`:''}<button class="small danger" onclick="removeStaff('${s.id}')">Xóa</button></div></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có cán bộ. Hãy thêm danh sách cán bộ.</div>';
+  document.getElementById('staffList').innerHTML=arr.length?`<div style="overflow-x:auto"><table><thead><tr><th>Họ và tên</th><th>Chức vụ</th><th>Lĩnh vực công tác</th><th>Mật khẩu cá nhân</th><th>Trạng thái</th>${commander?'<th>Thao tác</th>':''}</tr></thead><tbody>${arr.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.position)}</td><td>${esc(s.group)}</td><td>${s.passwordHash?'<span class="tag done">Đã thiết lập</span>':'<span class="tag wait">Chưa tạo</span>'}</td><td>${s.active?'Đang công tác':'Ngừng hiển thị'}</td>${commander?`<td><div class="actions"><button class="small secondary" onclick="editStaff('${esc(s.id)}')">Sửa</button>${s.passwordHash?`<button class="small secondary" onclick="resetOfficerPasswordByCommander('${esc(s.id)}')" title="Xóa mật khẩu để cán bộ tự tạo lại">Đặt lại MK</button>`:''}<button class="small danger" onclick="removeStaff('${esc(s.id)}')">Xóa</button></div></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có cán bộ. Hãy thêm danh sách cán bộ.</div>';
 }
 
-function editStaff(id){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ huy mới có quyền sửa hồ sơ cán bộ.');return}let s=db.staff.find(x=>x.id===id);showStaffForm();document.getElementById('staffFormTitle').textContent='Chỉnh sửa thông tin cán bộ';document.getElementById('staffId').value=s.id;document.getElementById('sName').value=s.name;document.getElementById('sPosition').value=s.position;document.getElementById('sGroup').value=s.group;document.getElementById('sActive').value=String(s.active);window.scrollTo({top:0,behavior:'smooth'})}
-function removeStaff(id){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ huy mới có quyền xóa hồ sơ cán bộ.');return}let s=db.staff.find(x=>x.id===id);if(!confirm('Xóa cán bộ khỏi danh sách? Các nhiệm vụ cũ vẫn giữ mã cán bộ.'))return;db.staff=db.staff.filter(x=>x.id!==id);if(selectedOfficerId===id){selectedOfficerId='';authenticatedOfficerId='';localStorage.removeItem('cua_an_selected_officer_v1')}log('Xóa cán bộ khỏi danh sách: '+s.name);save();renderAll()}
+function editStaff(id){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ huy mới có quyền sửa hồ sơ cán bộ.');return}let s=db.staff.find(x=>x.id===id);if(!s)return;showStaffForm();document.getElementById('staffFormTitle').textContent='Chỉnh sửa thông tin cán bộ';document.getElementById('staffId').value=s.id;document.getElementById('sName').value=s.name;document.getElementById('sPosition').value=s.position;document.getElementById('sGroup').value=s.group;document.getElementById('sActive').value=String(s.active);window.scrollTo({top:0,behavior:'smooth'})}
+function removeStaff(id){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ huy mới có quyền xóa hồ sơ cán bộ.');return}let s=db.staff.find(x=>x.id===id);if(!confirm('Xóa cán bộ khỏi danh sách? Các nhiệm vụ cũ vẫn giữ mã cán bộ.'))return;db.staff=db.staff.filter(x=>x.id!==id);if(selectedOfficerId===id){selectedOfficerId='';authenticatedOfficerId='';localStorage.removeItem(OFFICER_KEY)}cloudSync.removeStaff(id);log('Xóa cán bộ khỏi danh sách: '+(s?.name||id));saveLocal();renderAll()}
 
-function renderReports(){let groups={};db.tasks.forEach(t=>(t.updates||[]).forEach((u,i)=>{let sid=u.staffId||t.staffId||'unknown';(groups[sid]??=[]).push({t,u,i})}));let commander=document.getElementById('role').value==='commander'&&commanderAuthenticated;let ids=Object.keys(groups).sort((a,b)=>staffName(a).localeCompare(staffName(b),'vi'));document.getElementById('reportList').innerHTML=ids.length?ids.map(sid=>`<div class="panel"><div class="row"><h3>BÁO CÁO CỦA: ${esc(staffName(sid))}</h3><span class="tag">${groups[sid].length} lượt</span></div>${groups[sid].sort((a,b)=>b.u.date.localeCompare(a.u.date)).map(({t,u,i})=>{let uid=u.id||('legacy'+i+'_'+t.id),files=u.attachments||[],dirs=u.directives||[];return `<div class="item"><div class="itemtop"><b>${esc(t.title)}</b><span class="tag">${new Date(u.date).toLocaleString('vi-VN')}</span></div><div class="muted">Người báo cáo: <b>${esc(staffName(u.staffId||t.staffId))}</b></div>${u.content?`<p><b>Báo cáo:</b> ${esc(u.content)}</p>`:''}${u.obstacle?`<p><b>Khó khăn, vướng mắc:</b> ${esc(u.obstacle)}</p>`:''}<div class="muted">Tiến độ ghi nhận: ${Number(u.progress)||0}%</div>${files.length?`<div><b class="muted">Tệp/hình ảnh đính kèm (${files.length})</b><div class="filelist">${files.map((f,j)=>f.type?.startsWith('image/')?`<a href="${f.data}" target="_blank" rel="noopener" title="Mở hình ảnh"><img class="thumb" src="${f.data}" alt="${esc(f.name)}"></a><button class="small secondary" onclick="downloadAttachment('${t.id}','${u.id||''}',${j})">Tải ${esc(f.name)}</button>`:`<button class="small secondary" onclick="downloadAttachment('${t.id}','${u.id||''}',${j})">${esc(f.name)} · Tải tệp</button>`).join('')}</div></div>`:''}${u.directive?`<p><b>Chỉ đạo:</b> ${esc(u.directive)}</p>`:''}${dirs.map(d=>`<div class="item" style="background:#f4f8f5"><b>Ý kiến chỉ đạo tiếp theo</b><div>${esc(d.content)}</div><div class="muted">${esc(d.by||'Chỉ huy')} · ${new Date(d.date).toLocaleString('vi-VN')}</div></div>`).join('')}${commander?`<div class="field" style="margin-top:12px"><label>Ý kiến chỉ đạo tiếp theo của chỉ huy</label><textarea id="directive-${uid}" rows="2" placeholder="Nhập nội dung chỉ đạo, yêu cầu bổ sung hoặc thời hạn tiếp theo..."></textarea></div><button class="small" onclick="addDirective('${t.id}','${u.id||''}')">Gửi ý kiến chỉ đạo</button>`:''}</div>`}).join('')}</div>`).join(''):'<div class="empty">Chưa có báo cáo hoặc ý kiến chỉ đạo.</div>'}
-function getReportRows(){let rows=[];db.tasks.forEach(t=>(t.updates||[]).forEach(u=>{let date=new Date(u.date);if(!isNaN(date))rows.push({task:t,update:u,date})}));return rows}
-function renderDailyStats(){let host=document.getElementById('dailyStats');if(!host)return;let from=document.getElementById('reportFrom')?.value||'',to=document.getElementById('reportTo')?.value||'';let rows=getReportRows().filter(r=>{let d=r.date.toISOString().slice(0,10);return(!from||d>=from)&&(!to||d<=to)});let days={};rows.forEach(r=>{let d=r.date.toISOString().slice(0,10);(days[d]??=[]).push(r)});let keys=Object.keys(days).sort().reverse();let total=rows.length,people=new Set(rows.map(r=>r.update.staffId||r.task.staffId)).size,avg=total?Math.round(rows.reduce((a,r)=>a+(Number(r.update.progress)||0),0)/total):0;host.innerHTML=`<div class="grid"><div class="stat"><b>${total}</b><span>Lượt báo cáo</span></div><div class="stat"><b>${keys.length}</b><span>Ngày có báo cáo</span></div><div class="stat"><b>${people}</b><span>Cán bộ đã báo cáo</span></div><div class="stat"><b>${avg}%</b><span>Tiến độ trung bình</span></div></div>`+(keys.length?`<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Ngày báo cáo</th><th>Số lượt</th><th>Cán bộ báo cáo</th><th>Tiến độ TB</th></tr></thead><tbody>${keys.map(d=>{let a=days[d],names=[...new Set(a.map(r=>staffName(r.update.staffId||r.task.staffId)))],av=Math.round(a.reduce((n,r)=>n+(Number(r.update.progress)||0),0)/a.length);return `<tr><td>${new Date(d+'T00:00:00').toLocaleDateString('vi-VN')}</td><td>${a.length}</td><td>${names.map(esc).join(', ')}</td><td>${av}%</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Không có báo cáo trong khoảng thời gian đã chọn.</div>')}
-function clearDailyFilter(){document.getElementById('reportFrom').value='';document.getElementById('reportTo').value='';renderDailyStats()}
-function exportDailyStats(){let from=document.getElementById('reportFrom').value,to=document.getElementById('reportTo').value;let rows=getReportRows().filter(r=>{let d=r.date.toISOString().slice(0,10);return(!from||d>=from)&&(!to||d<=to)});let csv='Ngay bao cao,Can bo,Nhiem vu,Phan tram tien do,Noi dung bao cao,Kho khan\n'+rows.map(r=>[r.date.toLocaleString('vi-VN'),staffName(r.update.staffId||r.task.staffId),r.task.title,(Number(r.update.progress)||0)+'%',r.update.content||'',r.update.obstacle||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thong_ke_bao_cao_tien_do_theo_ngay.csv';a.click();URL.revokeObjectURL(a.href);toast('Đã xuất thống kê báo cáo')}
-document.getElementById('changePasswordForm').addEventListener('submit',async e=>{e.preventDefault();if(!commanderAuthenticated){toast('Vui lòng đăng nhập chế độ chỉ huy.');return}let old=document.getElementById('oldPassword').value,nw=document.getElementById('newPassword').value,cf=document.getElementById('confirmPassword').value;if(nw.length<8){toast('Mật khẩu mới phải có ít nhất 8 ký tự.');return}if(nw!==cf){toast('Mật khẩu nhập lại không khớp.');return}try{if(await digestPassword(old)!==localStorage.getItem(PASSKEY)){toast('Mật khẩu hiện tại không chính xác.');return}localStorage.setItem(PASSKEY,await digestPassword(nw));e.target.reset();toast('Đã đổi mật khẩu chỉ huy thành công')}catch(err){toast('Không thể cập nhật mật khẩu trên trình duyệt này.')}});
-function log(text){db.activity.push({text,date:new Date().toISOString()});db.activity=db.activity.slice(-100)}
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao_luu_cong_an_xa_cuu_an.json';a.click();URL.revokeObjectURL(a.href);toast('Đã tạo tệp sao lưu')}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.staff)||!Array.isArray(x.tasks))throw Error();if(!confirm('Nhập dữ liệu sẽ thay thế dữ liệu hiện tại. Tiếp tục?'))return;x.staff.forEach(s=>{if(typeof s.passwordHash!=='string')s.passwordHash=''});db=x;authenticatedOfficerId='';save();renderAll();toast('Đã khôi phục dữ liệu')}catch(err){alert('Tệp không đúng định dạng sao lưu của ứng dụng.')}};r.readAsText(f);e.target.value=''}
-function resetData(){if(!confirm('Bạn chắc chắn muốn xóa dữ liệu hiện tại và khởi tạo dữ liệu mẫu?'))return;db=sample();selectedOfficerId='';authenticatedOfficerId='';localStorage.removeItem('cua_an_selected_officer_v1');save();renderAll();toast('Đã khởi tạo lại')}
-renderAll();
-if(!localStorage.getItem(PASSKEY)){document.getElementById('role').value='officer';openAuth(true)}else{document.getElementById('role').value='officer';renderAll();}
-</script>
-<script>
-(function() {
-  const h = "https://";
-  const cdn = h + "www.gstatic." + "com/firebasejs/10.12.2/";
-
-  function loadScript(src, cb) {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = cb;
-    document.head.appendChild(s);
-  }
-
-  loadScript(cdn + "firebase-app-compat.js", function() {
-    loadScript(cdn + "firebase-database-compat.js", function() {
-      const firebaseConfig = {
-        apiKey: "AIzaSyBsWR6PJkb4wF_La1PU7sOJyPM5YTNNa7w",
-        authDomain: "dieuhanhchiendich" + ".firebaseapp.com",
-        databaseURL: h + "dieuhanhchiendich-default-rtdb.asia-southeast1" + ".firebasedatabase.app",
-        projectId: "dieuhanhchiendich",
-        storageBucket: "dieuhanhchiendich" + ".firebasestorage.app",
-        messagingSenderId: "604450916960",
-        appId: "1:604450916960:web:c7e89729eb9d61ecbd9906"
-      };
-
-      firebase.initializeApp(firebaseConfig);
-      const syncRef = firebase.database().ref("cax_cuu_an_data");
-      let isSyncingFromCloud = false;
-
-      const _origSetItem = localStorage.setItem.bind(localStorage);
-      localStorage.setItem = function(key, value) {
-        _origSetItem(key, value);
-        if (!isSyncingFromCloud) {
-          const snapshot = {};
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            snapshot[k] = localStorage.getItem(k);
-          }
-          syncRef.set(snapshot);
-        }
-      };
-
-      syncRef.on("value", function(snap) {
-        const data = snap.val();
-        if (!data) return;
-        let hasChanged = false;
-        isSyncingFromCloud = true;
-        Object.keys(data).forEach(function(k) {
-          if (localStorage.getItem(k) !== data[k]) {
-            _origSetItem(k, data[k]);
-            hasChanged = true;
-          }
-        });
-        isSyncingFromCloud = false;
-        if (hasChanged) {
-          location.reload();
-        }
-      });
-    });
+function renderReports(){
+  const drafts={};
+  let activeId=document.activeElement?.id||'';
+  let selStart=null,selEnd=null;
+  document.querySelectorAll('textarea[id^="directive-"]').forEach(ta=>{
+    if(ta.value)drafts[ta.id]=ta.value;
+    if(ta.id===activeId){selStart=ta.selectionStart;selEnd=ta.selectionEnd}
   });
-})();
+
+  let groups={};db.tasks.forEach(t=>(t.updates||[]).forEach((u,i)=>{let sid=u.staffId||t.staffId||'unknown';(groups[sid]??=[]).push({t,u,i})}));
+  let commander=document.getElementById('role').value==='commander'&&commanderAuthenticated;
+  let ids=Object.keys(groups).sort((a,b)=>staffName(a).localeCompare(staffName(b),'vi'));
+  document.getElementById('reportList').innerHTML=ids.length?ids.map(sid=>`<div class="panel"><div class="row"><h3>BÁO CÁO CỦA: ${esc(staffName(sid))}</h3><span class="tag">${groups[sid].length} lượt</span></div>${groups[sid].sort((a,b)=>b.u.date.localeCompare(a.u.date)).map(({t,u})=>{let uid=u.id,files=u.attachments||[],dirs=u.directives||[];return `<div class="item"><div class="itemtop"><b>${esc(t.title)}</b><span class="tag">${new Date(u.date).toLocaleString('vi-VN')}</span></div><div class="muted">Người báo cáo: <b>${esc(staffName(u.staffId||t.staffId))}</b></div>${u.content?`<p><b>Báo cáo:</b> ${esc(u.content)}</p>`:''}${u.obstacle?`<p><b>Khó khăn, vướng mắc:</b> ${esc(u.obstacle)}</p>`:''}<div class="muted">Tiến độ ghi nhận: ${Number(u.progress)||0}%</div>${files.length?`<div><b class="muted">Tệp/hình ảnh đính kèm (${files.length})</b><div class="filelist">${files.map((f,j)=>isSafeDataUrl(f.data)?(f.type?.startsWith('image/')?`<a href="${f.data}" target="_blank" rel="noopener" title="Mở hình ảnh"><img class="thumb" src="${f.data}" alt="${esc(f.name)}"></a><button class="small secondary" onclick="downloadAttachment('${esc(t.id)}','${esc(uid)}',${j})">Tải ${esc(f.name)}</button>`:`<button class="small secondary" onclick="downloadAttachment('${esc(t.id)}','${esc(uid)}',${j})">${esc(f.name)} · Tải tệp</button>`):`<span class="filechip">${esc(f.name)} (không hợp lệ)</span>`).join('')}</div></div>`:''}${u.directive?`<p><b>Chỉ đạo:</b> ${esc(u.directive)}</p>`:''}${dirs.map(d=>`<div class="item" style="background:#f4f8f5"><b>Ý kiến chỉ đạo tiếp theo</b><div>${esc(d.content)}</div><div class="muted">${esc(d.by||'Chỉ huy')} · ${new Date(d.date).toLocaleString('vi-VN')}</div></div>`).join('')}${commander?`<div class="field" style="margin-top:12px"><label>Ý kiến chỉ đạo tiếp theo của chỉ huy</label><textarea id="directive-${esc(uid)}" rows="2" placeholder="Nhập nội dung chỉ đạo, yêu cầu bổ sung hoặc thời hạn tiếp theo..."></textarea></div><button class="small" onclick="addDirective('${esc(t.id)}','${esc(uid)}')">Gửi ý kiến chỉ đạo</button>`:''}</div>`}).join('')}</div>`).join(''):'<div class="empty">Chưa có báo cáo hoặc ý kiến chỉ đạo.</div>';
+
+  Object.keys(drafts).forEach(id=>{
+    const ta=document.getElementById(id);
+    if(ta)ta.value=drafts[id];
+  });
+  if(activeId&&activeId.startsWith('directive-')){
+    const ta=document.getElementById(activeId);
+    if(ta){ta.focus();if(selStart!==null)ta.setSelectionRange(selStart,selEnd)}
+  }
+}
+
+function getReportRows(){let rows=[];db.tasks.forEach(t=>(t.updates||[]).forEach(u=>{let date=new Date(u.date);if(!isNaN(date))rows.push({task:t,update:u,date})}));return rows}
+function renderDailyStats(){let host=document.getElementById('dailyStats');if(!host)return;let from=document.getElementById('reportFrom')?.value||'',to=document.getElementById('reportTo')?.value||'';let rows=getReportRows().filter(r=>{let d=localDateStr(r.date);return(!from||d>=from)&&(!to||d<=to)});let days={};rows.forEach(r=>{let d=localDateStr(r.date);(days[d]??=[]).push(r)});let keys=Object.keys(days).sort().reverse();let total=rows.length,people=new Set(rows.map(r=>r.update.staffId||r.task.staffId)).size,avg=total?Math.round(rows.reduce((a,r)=>a+(Number(r.update.progress)||0),0)/total):0;host.innerHTML=`<div class="grid"><div class="stat"><b>${total}</b><span>Lượt báo cáo</span></div><div class="stat"><b>${keys.length}</b><span>Ngày có báo cáo</span></div><div class="stat"><b>${people}</b><span>Cán bộ đã báo cáo</span></div><div class="stat"><b>${avg}%</b><span>Tiến độ trung bình</span></div></div>`+(keys.length?`<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Ngày báo cáo</th><th>Số lượt</th><th>Cán bộ báo cáo</th><th>Tiến độ TB</th></tr></thead><tbody>${keys.map(d=>{let a=days[d],names=[...new Set(a.map(r=>staffName(r.update.staffId||r.task.staffId)))],av=Math.round(a.reduce((n,r)=>n+(Number(r.update.progress)||0),0)/a.length);return `<tr><td>${new Date(d+'T00:00:00').toLocaleDateString('vi-VN')}</td><td>${a.length}</td><td>${names.map(esc).join(', ')}</td><td>${av}%</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Không có báo cáo trong khoảng thời gian đã chọn.</div>')}
+function clearDailyFilter(){document.getElementById('reportFrom').value='';document.getElementById('reportTo').value='';renderDailyStats()}
+function exportDailyStats(){let from=document.getElementById('reportFrom').value,to=document.getElementById('reportTo').value;let rows=getReportRows().filter(r=>{let d=localDateStr(r.date);return(!from||d>=from)&&(!to||d<=to)});let csv='Ngay bao cao,Can bo,Nhiem vu,Phan tram tien do,Noi dung bao cao,Kho khan\n'+rows.map(r=>[r.date.toLocaleString('vi-VN'),staffName(r.update.staffId||r.task.staffId),r.task.title,(Number(r.update.progress)||0)+'%',r.update.content||'',r.update.obstacle||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='thong_ke_bao_cao_tien_do_theo_ngay.csv';a.click();URL.revokeObjectURL(a.href);toast('Đã xuất thống kê báo cáo')}
+document.getElementById('changePasswordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!commanderAuthenticated){toast('Vui lòng đăng nhập chế độ chỉ huy.');return}
+  let old=document.getElementById('oldPassword').value,nw=document.getElementById('newPassword').value,cf=document.getElementById('confirmPassword').value;
+  if(nw.length<8){toast('Mật khẩu mới phải có ít nhất 8 ký tự.');return}
+  if(nw!==cf){toast('Mật khẩu nhập lại không khớp.');return}
+  try{
+    if(await digestPassword(old)!==localStorage.getItem(PASSKEY)){toast('Mật khẩu hiện tại không chính xác.');return}
+    const newHash=await digestPassword(nw);
+    localStorage.setItem(PASSKEY,newHash);
+    await cloudSync.setCommanderPassword(newHash,false);
+    e.target.reset();
+    toast('Đã đổi mật khẩu chỉ huy thành công');
+  }catch(err){toast('Không thể cập nhật mật khẩu trên trình duyệt này.')}
+});
+function log(text){const entry={id:genId('a'),text,date:new Date().toISOString()};db.activity.push(entry);db.activity=db.activity.slice(-100);cloudSync.pushActivity(entry)}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao_luu_cong_an_xa_cuu_an.json';a.click();URL.revokeObjectURL(a.href);toast('Đã tạo tệp sao lưu')}
+function importData(e){let f=e.target.files[0];if(!f)return;if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ chỉ huy mới có quyền nhập bản sao lưu lên hệ thống.');e.target.value='';return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.staff)||!Array.isArray(x.tasks))throw Error();if(!confirm('Nhập dữ liệu sẽ thay thế dữ liệu hiện tại trên toàn hệ thống. Tiếp tục?'))return;db=normalizeDb(x);authenticatedOfficerId='';cloudSync.replaceWorkspaceData(db);saveLocal();renderAll();toast('Đã khôi phục dữ liệu')}catch(err){alert('Tệp không đúng định dạng sao lưu của ứng dụng.')}};r.readAsText(f);e.target.value=''}
+function resetData(){if(!(document.getElementById('role').value==='commander'&&commanderAuthenticated)){toast('Chỉ chỉ huy mới có quyền khởi tạo lại dữ liệu.');return}if(!confirm('Bạn chắc chắn muốn xóa dữ liệu hiện tại và khởi tạo dữ liệu mẫu?'))return;db=normalizeDb(sample());selectedOfficerId='';authenticatedOfficerId='';localStorage.removeItem(OFFICER_KEY);cloudSync.replaceWorkspaceData(db);saveLocal();renderAll();toast('Đã khởi tạo lại')}
+
+document.getElementById('role').value='officer';
+document.getElementById('authModal').classList.add('hidden');
+renderAll();
+cloudSync.init();
 </script>
 </body></html>
