@@ -2,12 +2,14 @@
 
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --color-brand-950: #08241B;
+  --color-brand-950: #08221A;
   --color-brand-900: #0F3D2E;
   --color-brand-800: #14503C;
   --color-brand-700: #166534;
   --color-brand-600: #1D7A4B;
   --color-brand-50: #ECFDF5;
+  --color-gold-500: #C89B3C;
+  --color-gold-400: #E5C158;
 }
 
 @layer base {
@@ -15,7 +17,7 @@
     font-family: var(--font-sans);
   }
   body {
-    background-color: #f8fafc;
+    background-color: #f4f7f6;
     color: #0f172a;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
@@ -23,6 +25,96 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-modal-in {
+    animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-drawer-in {
+    animation: drawerIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-toast-in {
+    animation: toastIn 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-fade-up {
+    animation: fadeUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .surface-card {
+    background-color: #ffffff;
+    border: 1px solid rgb(226 232 240 / 0.85);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.02);
+  }
+  .surface-card-interactive {
+    background-color: #ffffff;
+    border: 1px solid rgb(226 232 240 / 0.9);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  }
+  .surface-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -10px rgb(15 61 46 / 0.14), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+    border-color: rgb(15 61 46 / 0.28);
+  }
+  .focus-ring:focus-visible {
+    outline: 2px solid #0F3D2E;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-in,
+  .animate-drawer-in,
+  .animate-toast-in,
+  .animate-fade-up,
+  .surface-card-interactive {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 ::-webkit-scrollbar {

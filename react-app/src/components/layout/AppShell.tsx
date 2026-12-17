@@ -172,14 +172,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (syncState === 'online') {
       return (
         <span
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs"
           title={
             syncTime
               ? `Đồng bộ thời gian thực lần cuối lúc ${syncTime}`
               : 'Dữ liệu đang được đồng bộ thời gian thực trên nhánh Enterprise'
           }
         >
-          <Wifi className="h-3.5 w-3.5 text-emerald-600" />
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+          </span>
+          <Wifi className="h-3 w-3 text-emerald-600 sm:hidden" />
           <span className="hidden sm:inline">
             {syncTime ? `Trực tuyến · ${syncTime}` : 'Đồng bộ trực tuyến'}
           </span>
@@ -210,14 +214,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   };
 
   const renderSidebar = (compact: boolean) => (
-    <div className="flex h-full flex-col bg-[#0F3D2E] text-white">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#0A2B20] via-[#0F3D2E] to-[#08221A] text-white border-r border-emerald-950/40">
       <div
-        className={`flex items-center border-b border-white/10 py-5 ${
+        className={`flex items-center border-b border-white/10 py-4.5 ${
           compact ? 'justify-center px-2' : 'justify-between gap-2 px-4'
         }`}
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/25 to-emerald-400/10 border border-amber-400/40 text-amber-300 shadow-inner">
             <Shield className="h-5 w-5" />
           </div>
           {!compact && (
@@ -225,8 +229,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <div className="truncate text-sm font-extrabold tracking-wide text-white">
                 CÔNG AN XÃ CỬU AN
               </div>
-              <div className="truncate text-[11px] font-medium text-emerald-200/80">
-                Điều hành công việc Enterprise
+              <div className="flex items-center gap-1.5 truncate text-[11px] font-medium text-amber-200/85">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
+                Điều hành Enterprise
               </div>
             </div>
           )}
@@ -266,10 +271,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   compact ? 'justify-center px-2 py-2.5' : 'justify-between gap-2.5 px-3.5 py-2.5'
                 } rounded-xl text-left text-[13px] font-semibold transition-all ${
                   active
-                    ? 'bg-white text-[#0F3D2E] shadow-sm'
-                    : 'text-emerald-50/85 hover:bg-white/10 hover:text-white'
+                    ? 'bg-white text-[#0F3D2E] shadow-md'
+                    : 'text-emerald-50/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
+                {active && !compact && (
+                  <span className="absolute left-1 top-2 bottom-2 w-1 rounded-full bg-amber-400" />
+                )}
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span className={active ? 'text-[#0F3D2E]' : 'text-emerald-300/85'}>
                     {item.icon}
@@ -398,7 +406,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-[#f4f7f6] text-slate-900">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block lg:flex-shrink-0 lg:sticky lg:top-0 lg:h-screen transition-all duration-200 ${
@@ -444,12 +452,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-base sm:text-lg font-bold text-slate-900">
+                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                  <span>Công an xã Cửu An</span>
+                  <span>/</span>
+                  <span className="text-slate-600">{PAGE_TITLES[currentPage]}</span>
+                </div>
+                <h1 className="truncate text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
                   {PAGE_TITLES[currentPage]}
                 </h1>
-                <p className="hidden sm:block text-[11px] text-slate-500">
-                  Không gian dữ liệu độc lập · Không ảnh hưởng hệ thống cũ
-                </p>
               </div>
             </div>
 
@@ -516,9 +526,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 lg:pb-8 sm:px-6">
           {!noticeDismissed && (
-            <div className="no-print mb-5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3">
+            <div className="no-print mb-5 rounded-xl border border-amber-200/80 bg-amber-50/75 px-4 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3">
               <span>
                 <b>Phiên bản Enterprise:</b> Dữ liệu đồng bộ thời gian thực trên nhánh riêng (
                 <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">
@@ -537,8 +547,51 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
           )}
 
-          {children}
+          <div key={currentPage} className="animate-fade-up">
+            {children}
+          </div>
         </main>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          className="no-print fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/90 bg-white/95 backdrop-blur lg:hidden"
+          aria-label="Điều hướng di động"
+        >
+          <div className="flex items-center justify-around px-1 py-1.5">
+            {navItems
+              .filter((item) => (!item.commanderOnly || isCommander) && item.id !== 'settings')
+              .slice(0, 5)
+              .map((item) => {
+                const active = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNav(item.id)}
+                    className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors ${
+                      active ? 'text-[#0F3D2E]' : 'text-slate-500'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
+                        active ? 'bg-emerald-100/90 text-[#0F3D2E]' : ''
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="truncate max-w-[68px]">
+                      {item.id === 'reports' ? 'Chỉ đạo' : item.label}
+                    </span>
+                    {item.badge !== undefined && (
+                      <span className="absolute right-3 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white tabular-nums">
+                        {item.badge > 9 ? '9+' : item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+          </div>
+        </nav>
       </div>
     </div>
   );

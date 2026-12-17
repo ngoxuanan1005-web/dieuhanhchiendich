@@ -48,6 +48,8 @@ export const TasksPage: React.FC = () => {
     staffName,
     globalSearch,
     setGlobalSearch,
+    pendingTaskFilter,
+    clearPendingTaskFilter,
     openTaskForm,
     duplicateTask,
     updateTaskStatus,
@@ -71,6 +73,15 @@ export const TasksPage: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [dragTaskId, setDragTaskId] = useState<string | null>(null);
   const [dragOverStatus, setDragOverStatus] = useState<TaskStatus | null>(null);
+
+  useEffect(() => {
+    if (!pendingTaskFilter) return;
+    setStatusFilter(pendingTaskFilter.status ?? '');
+    setPriorityFilter(pendingTaskFilter.priority ?? '');
+    setStaffFilter(pendingTaskFilter.staffId ?? '');
+    setOnlyLate(Boolean(pendingTaskFilter.onlyLate));
+    clearPendingTaskFilter();
+  }, [pendingTaskFilter, clearPendingTaskFilter]);
 
   const activeStaff = useMemo(() => db.staff.filter((s) => s.active), [db.staff]);
   const groups = useMemo(() => {
@@ -195,6 +206,11 @@ export const TasksPage: React.FC = () => {
     const overall = computeTaskProgress(t);
     const multi = !isCommander && taskStaffIds(t).length > 1;
     const val = multi ? officerTaskProgress(t, activeOfficerId) : overall;
+    const barColor = isLate(t)
+      ? 'bg-rose-500'
+      : val >= 100
+      ? 'bg-emerald-600'
+      : 'bg-[#1D7A4B]';
     return (
       <div className="w-32">
         <div className="mb-1 flex items-center justify-between text-[11px] tabular-nums">
@@ -203,7 +219,7 @@ export const TasksPage: React.FC = () => {
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-[#1D7A4B]"
+            className={`h-full rounded-full transition-all ${barColor}`}
             style={{ width: `${val}%` }}
           />
         </div>

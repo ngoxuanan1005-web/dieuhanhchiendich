@@ -99,6 +99,13 @@ export interface StaffFormPayload {
   active: boolean;
 }
 
+export interface TaskPresetFilter {
+  status?: string;
+  priority?: string;
+  staffId?: string;
+  onlyLate?: boolean;
+}
+
 export interface ReportPayload {
   taskId: string;
   progress: number;
@@ -116,6 +123,9 @@ interface AppContextValue {
   lastSyncedAt: string | null;
   currentPage: PageId;
   setCurrentPage: (p: PageId) => void;
+  pendingTaskFilter: TaskPresetFilter | null;
+  navigateToTasks: (filter?: TaskPresetFilter) => void;
+  clearPendingTaskFilter: () => void;
   globalSearch: string;
   setGlobalSearch: (s: string) => void;
   commandPaletteOpen: boolean;
@@ -228,8 +238,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const initialUrl = useMemo(() => readUrlParams(), []);
   const [currentPage, setCurrentPage] = useState<PageId>(initialUrl.page);
+  const [pendingTaskFilter, setPendingTaskFilter] = useState<TaskPresetFilter | null>(null);
   const [globalSearch, setGlobalSearch] = useState('');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+
+  const navigateToTasks = useCallback((filter?: TaskPresetFilter) => {
+    setPendingTaskFilter(filter ?? null);
+    setCurrentPage('tasks');
+  }, []);
+
+  const clearPendingTaskFilter = useCallback(() => {
+    setPendingTaskFilter(null);
+  }, []);
 
   const [role, setRole] = useState<RoleMode>('officer');
   const [commanderAuthenticated, setCommanderAuthenticated] = useState(false);
@@ -1506,6 +1526,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lastSyncedAt,
       currentPage,
       setCurrentPage,
+      pendingTaskFilter,
+      navigateToTasks,
+      clearPendingTaskFilter,
       globalSearch,
       setGlobalSearch,
       commandPaletteOpen,
@@ -1586,6 +1609,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       hasLocalCache,
       lastSyncedAt,
       currentPage,
+      pendingTaskFilter,
+      navigateToTasks,
+      clearPendingTaskFilter,
       globalSearch,
       commandPaletteOpen,
       role,
