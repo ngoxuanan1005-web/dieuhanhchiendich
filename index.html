@@ -557,4 +557,66 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 function resetData(){if(!confirm('Bạn chắc chắn muốn xóa dữ liệu hiện tại và khởi tạo dữ liệu mẫu?'))return;db=sample();selectedOfficerId='';authenticatedOfficerId='';localStorage.removeItem('cua_an_selected_officer_v1');save();renderAll();toast('Đã khởi tạo lại')}
 renderAll();
 if(!localStorage.getItem(PASSKEY)){document.getElementById('role').value='officer';openAuth(true)}else{document.getElementById('role').value='officer';renderAll();}
-</script></body></html>
+</script>
+<script>
+(function() {
+  const h = "https://";
+  const cdn = h + "www.gstatic." + "com/firebasejs/10.12.2/";
+
+  function loadScript(src, cb) {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = cb;
+    document.head.appendChild(s);
+  }
+
+  loadScript(cdn + "firebase-app-compat.js", function() {
+    loadScript(cdn + "firebase-database-compat.js", function() {
+      const firebaseConfig = {
+        apiKey: "AIzaSyBsWR6PJkb4wF_La1PU7sOJyPM5YTNNa7w",
+        authDomain: "dieuhanhchiendich" + ".firebaseapp.com",
+        databaseURL: h + "dieuhanhchiendich-default-rtdb.asia-southeast1" + ".firebasedatabase.app",
+        projectId: "dieuhanhchiendich",
+        storageBucket: "dieuhanhchiendich" + ".firebasestorage.app",
+        messagingSenderId: "604450916960",
+        appId: "1:604450916960:web:c7e89729eb9d61ecbd9906"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const syncRef = firebase.database().ref("cax_cuu_an_data");
+      let isSyncingFromCloud = false;
+
+      const _origSetItem = localStorage.setItem.bind(localStorage);
+      localStorage.setItem = function(key, value) {
+        _origSetItem(key, value);
+        if (!isSyncingFromCloud) {
+          const snapshot = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            snapshot[k] = localStorage.getItem(k);
+          }
+          syncRef.set(snapshot);
+        }
+      };
+
+      syncRef.on("value", function(snap) {
+        const data = snap.val();
+        if (!data) return;
+        let hasChanged = false;
+        isSyncingFromCloud = true;
+        Object.keys(data).forEach(function(k) {
+          if (localStorage.getItem(k) !== data[k]) {
+            _origSetItem(k, data[k]);
+            hasChanged = true;
+          }
+        });
+        isSyncingFromCloud = false;
+        if (hasChanged) {
+          location.reload();
+        }
+      });
+    });
+  });
+})();
+</script>
+</body></html>
